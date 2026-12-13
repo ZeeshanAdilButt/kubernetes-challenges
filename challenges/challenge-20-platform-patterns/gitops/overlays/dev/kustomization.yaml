@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - db-secret.yaml
+replicas:
+  - name: daftar-api
+    count: 1
+labels:
+  - pairs:
+      kc.challenge: "20"

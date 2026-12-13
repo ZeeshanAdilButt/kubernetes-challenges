@@ -1,0 +1,13 @@
+# Patterns to leave out of the package (helm package).
+.DS_Store
+.git/
+.gitignore
+*.swp
+*.bak
+*.tmp
+*.orig
+*~
+.idea/
+.vscode/
+# The unit tests run from the chart folder; they are not part of the package.
+tests/

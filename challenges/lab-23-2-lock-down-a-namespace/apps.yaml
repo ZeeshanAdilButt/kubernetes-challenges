@@ -1,0 +1,115 @@
+# daftar-api and daftar-web in kapra. daftar-web uses the daftar-api image as a stand-in for
+# the web page (VERSION=web), so no other image is needed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.lab: "23-2"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.lab: "23-2"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: daftar-db
+                  key: DB_URL
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-web
+  namespace: kapra
+  labels:
+    app: daftar-web
+    kc.lab: "23-2"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-web
+  template:
+    metadata:
+      labels:
+        app: daftar-web
+        kc.lab: "23-2"
+    spec:
+      containers:
+        - name: daftar-web
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: "web"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.lab: "23-2"
+spec:
+  selector:
+    app: daftar-api
+  ports:
+    - port: 8080
+      targetPort: 8080

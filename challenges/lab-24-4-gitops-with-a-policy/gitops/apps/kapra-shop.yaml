@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kapra-shop
+  namespace: argocd
+  labels:
+    kc.challenge: "24"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR-NAME/kubernetes-challenges.git
+    targetRevision: main
+    path: challenges/lab-24-4-gitops-with-a-policy/gitops/overlays/shop
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kapra-shop
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,2 @@
+# prod runs three copies of the api
+replicaCount: 3

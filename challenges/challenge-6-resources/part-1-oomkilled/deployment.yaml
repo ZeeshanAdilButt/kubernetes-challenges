@@ -1,0 +1,37 @@
+# Bilal's settings from chapter 7.1: a memory limit of 128Mi and no memory request.
+# The monthly export holds 160 MB (GET /alloc?mb=160). Fix the resources block.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  labels:
+    app: daftar-api
+    kc.challenge: "6"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "6"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 100m
+            limits:
+              cpu: 500m
+              memory: 128Mi

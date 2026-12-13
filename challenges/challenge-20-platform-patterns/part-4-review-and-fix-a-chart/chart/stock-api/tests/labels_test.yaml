@@ -1,0 +1,25 @@
+suite: labels and namespace
+templates:
+  - templates/deployment.yaml
+  - templates/service.yaml
+release:
+  name: stock
+  namespace: daftar-chart
+tests:
+  - it: sets the recommended instance label
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/instance"]
+          value: stock
+  - it: selects by name and instance only
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: stock-api
+            app.kubernetes.io/instance: stock
+  - it: leaves the Namespace to Helm
+    asserts:
+      - notExists:
+          path: metadata.namespace

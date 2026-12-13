@@ -1,0 +1,11 @@
+replicaCount: 2
+
+image:
+  repository: daftar-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+
+resources: {}

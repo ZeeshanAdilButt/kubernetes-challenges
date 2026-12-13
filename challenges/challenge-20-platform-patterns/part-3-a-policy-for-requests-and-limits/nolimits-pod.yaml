@@ -1,0 +1,13 @@
+# A Pod with no requests and no limits, for the policy to judge. Applied with -n <namespace>.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nolimits
+  labels:
+    kc.challenge: "20"
+spec:
+  restartPolicy: Never
+  containers:
+    - name: daftar-api
+      image: daftar-api:1.0.0
+      imagePullPolicy: IfNotPresent

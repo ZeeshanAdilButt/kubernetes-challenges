@@ -1,0 +1,4 @@
+.started
+.scheduler-backup.yaml
+.reset-used
+kube-scheduler.yaml

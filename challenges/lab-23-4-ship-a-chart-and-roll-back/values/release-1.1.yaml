@@ -1,0 +1,5 @@
+# release 1.1 of the api
+env:
+  VERSION: "1.1.0"
+nodeSelector:
+  pool: fast

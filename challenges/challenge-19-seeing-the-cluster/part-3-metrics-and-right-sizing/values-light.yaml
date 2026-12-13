@@ -1,0 +1,50 @@
+# kube-prometheus-stack 93.3.0 values for a laptop (challenge 19 part 3, chapter 19.4).
+#   helm install kps oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack --version 93.3.0 \
+#     -n monitoring --create-namespace -f values-light.yaml --wait --timeout 10m
+# fullnameOverride kps gives the Services kps-prometheus (9090) and kps-grafana (80), and the
+# Grafana Secret kps-grafana (key admin-password). What a one-person kind cluster does not need is
+# off, Prometheus keeps six hours, and every container gets requests and limits: the chart ships
+# them empty, and the limits are this course's choice to protect your laptop.
+fullnameOverride: kps
+commonLabels:
+  kc.challenge: "19"
+alertmanager:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    retention: 6h
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+  prometheusConfigReloader:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 64Mi }
+  admissionWebhooks:
+    patch:
+      resources:
+        requests: { cpu: 10m, memory: 32Mi }
+        limits: { cpu: 100m, memory: 64Mi }
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+grafana:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+  sidecar:
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+      limits: { cpu: 100m, memory: 128Mi }

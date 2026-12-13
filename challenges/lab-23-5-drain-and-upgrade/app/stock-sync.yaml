@@ -1,0 +1,56 @@
+# stock-sync can run as two copies: the copies take turns through a lock.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-sync
+  namespace: kapra
+  labels:
+    app: stock-sync
+    kc.lab: "23-5"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-sync
+  template:
+    metadata:
+      labels:
+        app: stock-sync
+        kc.lab: "23-5"
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: ["kc-c23-worker"]
+      containers:
+        - name: stock-sync
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ROLE
+              value: stock-sync
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: stock-sync
+  namespace: kapra
+  labels:
+    kc.lab: "23-5"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: stock-sync

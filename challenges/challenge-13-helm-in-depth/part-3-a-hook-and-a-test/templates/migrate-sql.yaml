@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-migrate-sql
+  labels:
+    {{- include "daftar-api.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,pre-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation
+data:
+  migrate.sql: |
+    -- The table of challenge 7 and chapter 8.5. Safe to run twice.
+    CREATE TABLE IF NOT EXISTS products (
+      sku text PRIMARY KEY,
+      name text NOT NULL,
+      price integer NOT NULL
+    );
+    INSERT INTO products (sku, name, price) VALUES
+      ('KP-001', 'Eid tote', 2400),
+      ('KP-002', 'Ajrak scarf', 1800),
+      ('KP-003', 'Block print cushion', 2100)
+    ON CONFLICT (sku) DO NOTHING;

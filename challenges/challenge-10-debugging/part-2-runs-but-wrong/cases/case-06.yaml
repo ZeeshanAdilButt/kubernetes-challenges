@@ -1,0 +1,39 @@
+# Case 06. Ticket: "The cache warmer in c10-06 loads a 96 MB cache at start and never stays up."
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c10-06
+  labels:
+    kc.challenge: "10"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache-warmer
+  namespace: c10-06
+  labels:
+    app: cache-warmer
+    kc.challenge: "10"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cache-warmer
+  template:
+    metadata:
+      labels:
+        app: cache-warmer
+        kc.challenge: "10"
+    spec:
+      containers:
+        - name: cache-warmer
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "-e", "const cache = Buffer.alloc(96 * 1024 * 1024, 1); setInterval(() => console.log('cache warm', cache.length), 10000);"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi

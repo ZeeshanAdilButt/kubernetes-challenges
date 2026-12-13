@@ -1,0 +1,12 @@
+# The door: the only Service of Kapra that is reached from outside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-web
+spec:
+  type: LoadBalancer
+  selector:
+    app: daftar-web
+  ports:
+    - port: 80
+      targetPort: 8080

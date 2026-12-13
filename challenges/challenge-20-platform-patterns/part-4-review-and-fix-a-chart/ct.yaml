@@ -1,0 +1,8 @@
+# chart-testing for part 4. Run from the repository root: ct lint --config <this file>
+charts:
+  - challenges/challenge-20-platform-patterns/part-4-review-and-fix-a-chart/chart/stock-api
+validate-maintainers: false
+validate-chart-schema: false
+validate-yaml: false
+# The version check compares with a target branch, and you commit on main. A pull request gets it.
+check-version-increment: false

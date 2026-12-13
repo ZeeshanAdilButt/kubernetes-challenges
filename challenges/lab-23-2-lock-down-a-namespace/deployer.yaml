@@ -1,0 +1,25 @@
+# The pipeline's identity: it deploys daftar-api and daftar-web into kapra.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kapra-deployer
+  namespace: kapra
+  labels:
+    kc.lab: "23-2"
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kapra-deployer
+  namespace: kapra
+  labels:
+    kc.lab: "23-2"
+subjects:
+  - kind: ServiceAccount
+    name: kapra-deployer
+    namespace: kapra
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit

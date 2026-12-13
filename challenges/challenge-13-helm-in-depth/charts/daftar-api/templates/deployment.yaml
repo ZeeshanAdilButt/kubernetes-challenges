@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{ include "daftar-api.labels" . | indent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: daftar-api
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      kc.challenge: "13"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: daftar-api
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        kc.challenge: "13"
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      containers:
+        - name: daftar-api
+          image: {{ include "daftar-api.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: {{ .Values.env.VERSION | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.env.LOG_LEVEL | quote }}
+            - name: WARMUP_MS
+              value: {{ .Values.env.WARMUP_MS }}
+            - name: DB_URL
+              value: {{ printf "postgres://%s@%s:5432/%s" .Values.db.user (include "daftar-api.dbHost" .) .Values.db.name | quote }}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.passwordSecret }}
+                  key: POSTGRES_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.readiness.path }}
+              port: 8080
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: 8080
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

@@ -1,0 +1,8 @@
+apiVersion: kapra.example/v1
+kind: Backup
+metadata:
+  name: bad-name
+  labels:
+    kc.challenge: "16"
+spec:
+  database: Shop_DB

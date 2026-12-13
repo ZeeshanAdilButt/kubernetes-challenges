@@ -1,0 +1,15 @@
+# Tidied by a teammate (a made-up story): "added tier: backend to the selector, so it is
+# clear which tier this Service is for".
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  namespace: kapra
+spec:
+  selector:
+    app: daftar-api
+    tier: backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

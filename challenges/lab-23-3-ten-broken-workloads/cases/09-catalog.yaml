@@ -1,0 +1,31 @@
+# Case 09. Ticket: The catalog has no Pod, in a namespace with an image policy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: case-09
+  labels:
+    app: catalog
+    kc.lab: "23-3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+        kc.lab: "23-3"
+    spec:
+      containers:
+        - name: catalog
+          image: daftar-api
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

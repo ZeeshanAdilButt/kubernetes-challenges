@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+    spec:
+      containers:
+        - name: api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: daftar-db
+                  key: DB_PASSWORD

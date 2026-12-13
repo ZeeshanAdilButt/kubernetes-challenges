@@ -1,0 +1,30 @@
+# The reports team's worker. It sets no requests or limits; leave it that way.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-worker
+  namespace: team-reports
+  labels:
+    app: report-worker
+    kc.challenge: "24"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: report-worker
+  template:
+    metadata:
+      labels:
+        app: report-worker
+        kc.challenge: "24"
+    spec:
+      containers:
+        - name: worker
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080

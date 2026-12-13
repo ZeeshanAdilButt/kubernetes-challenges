@@ -1,0 +1,6 @@
+# Bilal's release from chapter 14.1: version 1.0.1 and a liveness path the app does not serve.
+env:
+  VERSION: "1.0.1"
+probes:
+  liveness:
+    path: /healthz

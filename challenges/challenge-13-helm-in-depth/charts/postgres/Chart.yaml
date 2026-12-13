@@ -1,0 +1,6 @@
+apiVersion: v2
+name: postgres
+description: One Postgres for the Kapra api, as a StatefulSet with a claim (challenge 7)
+type: application
+version: 0.1.0
+appVersion: "18.6"

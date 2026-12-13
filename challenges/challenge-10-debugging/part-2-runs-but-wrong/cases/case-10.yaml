@@ -1,0 +1,73 @@
+# Case 10. Ticket: "A new egress deny with a DNS allow went into c10-10. Now the stock worker finds no name."
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c10-10
+  labels:
+    kc.challenge: "10"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-sync
+  namespace: c10-10
+  labels:
+    app: stock-sync
+    kc.challenge: "10"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-sync
+  template:
+    metadata:
+      labels:
+        app: stock-sync
+        kc.challenge: "10"
+    spec:
+      containers:
+        - name: stock-sync
+          image: busybox:1.37.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "while true; do nslookup kubernetes.default.svc.cluster.local; sleep 5; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: c10-10
+  labels:
+    kc.challenge: "10"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: c10-10
+  labels:
+    kc.challenge: "10"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

@@ -1,0 +1,60 @@
+# Challenge 17 part 2: Kapra, the objects you lose and get back with a restore. Given, not changed.
+# The password below is a made-up value for a throwaway kind cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: c17
+  labels:
+    app: daftar-api
+    kc.challenge: "17"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "17"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kapra-settings
+  namespace: c17
+  labels:
+    kc.challenge: "17"
+data:
+  greeting: salam from kapra
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-password
+  namespace: c17
+  labels:
+    kc.challenge: "17"
+type: Opaque
+stringData:
+  password: not-a-real-password

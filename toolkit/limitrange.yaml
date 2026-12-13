@@ -1,0 +1,18 @@
+# The toolkit's LimitRange for challenges 0 to 5, before every Pod sets its own requests and
+# limits (the rule from challenge 6 on). It caps the memory of any container that does not
+# say how much it needs, so one mistake cannot fill a laptop.
+#   - cluster.mjs applies it to the namespace default of kc-c0 to kc-c5.
+#   - challenges that make their own namespaces copy it into their namespace.yaml.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kc-defaults
+  labels:
+    kc.toolkit: "limitrange"
+spec:
+  limits:
+    - type: Container
+      default:
+        memory: 256Mi
+      defaultRequest:
+        memory: 64Mi

@@ -1,0 +1,26 @@
+# daftar-web, the page visitors see. It calls the api.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-web
+  namespace: kapra
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-web
+  template:
+    metadata:
+      labels:
+        app: daftar-web
+    spec:
+      containers:
+        - name: daftar-web
+          image: daftar-web:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: API_URL
+              value: http://daftar-api:8080

@@ -1,0 +1,51 @@
+# Case 10. Ticket: Every drain of a node with a checkout Pod hangs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: case-10
+  labels:
+    kc.lab: "23-3"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: case-10
+  labels:
+    app: checkout
+    kc.lab: "23-3"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+        kc.lab: "23-3"
+    spec:
+      containers:
+        - name: checkout
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: checkout
+  namespace: case-10
+  labels:
+    kc.lab: "23-3"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: checkout

@@ -1,0 +1,30 @@
+// The Codespace path for kubernetes-challenges: Docker in Docker, kubectl, kind, Helm and
+// Node 24 on the 2-core machine. Every command in the challenges is the same here.
+// The pinned tool versions live in install-tools.sh, which checks each download against
+// the checksum file its project publishes.
+{
+  "name": "kubernetes-challenges",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true
+    }
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "postCreateCommand": "bash .devcontainer/install-tools.sh",
+  "remoteEnv": {
+    "KIND_VERSION": "v0.33.0",
+    "KUBECTL_VERSION": "v1.37.2",
+    "HELM_VERSION": "v4.3.2"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.vscode-yaml"
+      ]
+    }
+  }
+}

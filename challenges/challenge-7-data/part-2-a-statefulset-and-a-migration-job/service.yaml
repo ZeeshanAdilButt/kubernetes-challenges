@@ -1,0 +1,16 @@
+# The headless Service the StatefulSet names: it gives postgres-0 the DNS name
+# postgres-0.postgres. Do not edit.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+    kc.challenge: "7"
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432

@@ -1,0 +1,41 @@
+# Case 09: the image policy of case-09. Correct; it guards the namespace. Do not edit.
+# The binding selects only namespaces labelled kc.policy: pinned, so no other namespace is touched.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: case-09
+  labels:
+    kc.lab: "23-3"
+    kc.policy: pinned
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: pinned-images
+  labels:
+    kc.lab: "23-3"
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, c.image.matches(':[^/:]+$') && !c.image.endsWith(':latest'))"
+      message: every image needs a pinned tag that is not latest
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: pinned-images
+  labels:
+    kc.lab: "23-3"
+spec:
+  policyName: pinned-images
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kc.policy: pinned

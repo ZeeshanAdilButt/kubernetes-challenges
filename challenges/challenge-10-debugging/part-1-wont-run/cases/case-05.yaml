@@ -1,0 +1,45 @@
+# Case 05. Ticket: "The api in c10-05 got a new start command and restarts all the time."
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c10-05
+  labels:
+    kc.challenge: "10"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: c10-05
+  labels:
+    app: daftar-api
+    kc.challenge: "10"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "10"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["nod", "server.mjs"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

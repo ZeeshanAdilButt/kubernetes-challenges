@@ -1,0 +1,46 @@
+# The api as it was before module 6: no probe, no preStop hook, no grace period.
+# The first drain (node run.mjs naive) uses this file as it is.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  labels:
+    app: daftar-api
+    kc.challenge: "11"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "11"
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: daftar-api
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "sleep 3 && exec node server.mjs"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: WARMUP_MS
+              value: "2000"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi

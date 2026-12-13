@@ -1,0 +1,23 @@
+# A report job that asks for far more memory than any node offers. Fix the memory, then
+# delete the Pod and apply again: a Pod's resources cannot be changed by apply.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: report-job
+  labels:
+    app: report-job
+    kc.challenge: "6"
+spec:
+  containers:
+    - name: report-job
+      image: daftar-api:1.0.0
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8080
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Gi
+        limits:
+          cpu: 500m
+          memory: 256Gi

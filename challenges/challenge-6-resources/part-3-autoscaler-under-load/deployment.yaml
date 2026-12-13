@@ -1,0 +1,35 @@
+# The api the HPA scales. Memory is set; read kubectl describe hpa daftar-api to see what is missing.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  labels:
+    app: daftar-api
+    kc.challenge: "6"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "6"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 256Mi

@@ -1,0 +1,4 @@
+creation_rules:
+  - path_regex: db\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1-REPLACE-ME

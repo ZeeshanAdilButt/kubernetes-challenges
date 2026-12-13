@@ -1,0 +1,9 @@
+apiVersion: kapra.example/v1
+kind: Backup
+metadata:
+  name: too-many
+  labels:
+    kc.challenge: "16"
+spec:
+  database: shop
+  retries: 9

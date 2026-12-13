@@ -1,0 +1,2 @@
+# helm package writes the chart archive here; it goes to the registry, not to Git.
+dist/

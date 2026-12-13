@@ -1,0 +1,27 @@
+# The same webhook with failurePolicy: Ignore, so a create goes through unchecked while the checker is down.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: c12-broken-checker
+  labels:
+    kc.challenge: "12"
+webhooks:
+  - name: checker.c12.kc.example
+    failurePolicy: Ignore
+    timeoutSeconds: 5
+    sideEffects: None
+    admissionReviewVersions: ["v1"]
+    clientConfig:
+      service:
+        namespace: c12
+        name: c12-checker
+        path: /validate
+        port: 443
+    rules:
+      - operations: ["CREATE", "UPDATE"]
+        apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["configmaps"]
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: c12

@@ -1,0 +1,77 @@
+# Challenge 18: the shared namespaces (given, not changed).
+#   c18        parts 1 and 3
+#   c18-shop   the namespace the admission policy of part 2 protects
+#   tenant-a   the neighbour in part 4
+# tenant-b is not here: your tenant.yaml in part 4 creates it.
+# Each namespace gets a LimitRange <ns>-defaults, so every container has requests and limits.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c18
+  labels:
+    kc.challenge: "18"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: c18-defaults
+  namespace: c18
+  labels:
+    kc.challenge: "18"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 128Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 64Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c18-shop
+  labels:
+    kc.challenge: "18"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: c18-shop-defaults
+  namespace: c18-shop
+  labels:
+    kc.challenge: "18"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 128Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 64Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-a
+  labels:
+    kc.challenge: "18"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: tenant-a-defaults
+  namespace: tenant-a
+  labels:
+    kc.challenge: "18"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 128Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 64Mi

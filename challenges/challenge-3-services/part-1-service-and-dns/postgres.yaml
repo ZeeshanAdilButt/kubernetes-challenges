@@ -1,0 +1,35 @@
+# One Postgres Pod for challenge 3. No volume yet (module 8).
+# The password is a made-up value for a throwaway kind cluster, in plain text on purpose:
+# module 5 starts from it. Never put a real password here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: kapra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.6-alpine
+          env:
+            - name: POSTGRES_USER
+              value: kapra
+            - name: POSTGRES_PASSWORD
+              value: kapra-dev-only
+            - name: POSTGRES_DB
+              value: kapra
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "kapra", "-d", "kapra"]
+            periodSeconds: 5

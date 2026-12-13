@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: daftar-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+    spec:
+      containers:
+        - name: api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: daftar-config
+                  key: LOG_LEVEL
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: daftar-db
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: config
+              mountPath: /etc/daftar
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: daftar-config

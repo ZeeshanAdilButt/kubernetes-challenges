@@ -1,0 +1,9 @@
+apiVersion: kapra.example/v1
+kind: Backup
+metadata:
+  name: typo
+  labels:
+    kc.challenge: "16"
+spec:
+  database: shop
+  schedule: "0 2 * * *"

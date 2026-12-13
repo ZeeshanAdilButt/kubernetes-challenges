@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: daftar-dev
+  namespace: argocd
+  labels:
+    kc.challenge: "20"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR-NAME/kubernetes-challenges.git
+    targetRevision: main
+    path: challenges/challenge-20-platform-patterns/gitops/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: daftar-dev
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

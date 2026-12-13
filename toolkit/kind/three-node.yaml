@@ -1,0 +1,12 @@
+# Three nodes: one control plane and two workers (kc-c<N>-control-plane, kc-c<N>-worker,
+# kc-c<N>-worker2). The default for kc-c1, kc-c11 and kc-c14; others pass --nodes 3.
+# The node image is pinned by digest (kind v0.33.0 release notes).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5

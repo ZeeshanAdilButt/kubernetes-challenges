@@ -1,0 +1,14 @@
+# Headlamp chart 0.46.0 values for challenge 19 part 1.
+#   helm --kube-context kind-kc-c19 install headlamp headlamp/headlamp --version 0.46.0 -n headlamp --create-namespace -f <this file> --wait
+# The chart binds Headlamp's own ServiceAccount to a ClusterRole with one ClusterRoleBinding.
+# Requests and limits keep the Pod small on a laptop.
+clusterRoleBinding:
+  create: true
+  clusterRoleName: cluster-admin
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi

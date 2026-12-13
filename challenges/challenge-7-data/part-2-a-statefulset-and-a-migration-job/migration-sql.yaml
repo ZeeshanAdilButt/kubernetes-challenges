@@ -1,0 +1,18 @@
+# The migration the Job runs: one SQL file, mounted at /migrations.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: migration-sql
+  labels:
+    kc.challenge: "7"
+data:
+  001-create-products.sql: |
+    CREATE TABLE products (
+      sku   text PRIMARY KEY,
+      name  text NOT NULL,
+      price integer NOT NULL
+    );
+    INSERT INTO products (sku, name, price) VALUES
+      ('KRT-BLU-M', 'Blue kurta, medium', 3200),
+      ('SCF-RED',   'Red scarf',           900),
+      ('DUP-GRN',   'Green dupatta',      1500);

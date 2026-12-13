@@ -1,0 +1,27 @@
+# Name lookups to the cluster DNS.
+# Applied with -n kapra: kubectl apply -n kapra -f challenges/lab-23-2-lock-down-a-namespace/policies/
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  labels:
+    kc.lab: "23-2"
+spec:
+  podSelector:
+    matchLabels:
+      app: daftar-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

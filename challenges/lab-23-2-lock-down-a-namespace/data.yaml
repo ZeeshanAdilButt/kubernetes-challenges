@@ -1,0 +1,131 @@
+# Fake, on purpose: throwaway passwords for a throwaway kind cluster. Never reuse them.
+# The database side of Kapra, correct and not edited: the two Secrets, Postgres in kapra-data
+# (as challenge 8 part 2) and the database's half of the policies (as challenge 8 part 3).
+# No command in this lab prints a Secret's value.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-auth
+  namespace: kapra-data
+  labels:
+    kc.lab: "23-2"
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: fake-password-kind-only
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: daftar-db
+  namespace: kapra
+  labels:
+    kc.lab: "23-2"
+type: Opaque
+stringData:
+  DB_URL: postgres://kapra:fake-password-kind-only@postgres.kapra-data.svc.cluster.local:5432/kapra
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: kapra-data
+  labels:
+    app: postgres
+    kc.lab: "23-2"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+        kc.lab: "23-2"
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.6-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: kapra
+            - name: POSTGRES_DB
+              value: kapra
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-auth
+                  key: POSTGRES_PASSWORD
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "kapra", "-d", "kapra"]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: kapra-data
+  labels:
+    app: postgres
+    kc.lab: "23-2"
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: kapra-data
+  labels:
+    kc.lab: "23-2"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-postgres
+  namespace: kapra-data
+  labels:
+    kc.lab: "23-2"
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kapra
+          podSelector:
+            matchLabels:
+              app: daftar-api
+      ports:
+        - protocol: TCP
+          port: 5432

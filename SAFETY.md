@@ -1,0 +1,13 @@
+# Safety rules
+
+These rules keep every challenge on a cluster you made for it, on your own machine. The toolkit enforces most of them; the rest are habits. Chapter 2.3 shows the first four in action, and rule 9 is the habit that goes with them.
+
+1. **Every cluster is named `kc-c` and a number.** Challenge N makes `kc-c<N>` with `node toolkit/cluster.mjs create kc-c<N>`, and its context is `kind-kc-c<N>`. A part that moves the app to a second cluster uses a `b` suffix (`kc-c11b`).
+2. **Every script checks the context first.** `guard(N)` in `toolkit/kube.js` reads `kubectl config current-context` and stops unless it is exactly `kind-kc-c<N>`, before it sends any request. It prints the context it found, the only one allowed and the `kubectl config use-context` command. After it passes, every kubectl call of the script is pinned to that context. Never edit the guard.
+3. **Cleanup deletes only that cluster.** `node toolkit/cluster.mjs delete kc-c<N>` removes that cluster and its context and nothing else. Remove images a challenge loaded by their full names, as its README says. Never run `docker system prune`, and never delete across all namespaces.
+4. **Never point a challenge at a work, school or cloud cluster.** If `kubectl config get-contexts` lists one, leave it alone. The guard refuses it; do not test that on a real one (challenge 0 uses `kc-guard-test`, which points at nothing).
+5. **Memory is capped.** Challenges 0 to 5 get the LimitRange `kc-defaults` (`toolkit/limitrange.yaml`): any container without its own numbers gets a 256Mi memory limit. From challenge 6 on, every Pod sets its own requests and limits. Three-node challenges say so in their README; delete their cluster at the end.
+6. **Stop and start only your own node containers.** `docker stop` and `docker start` only on `kc-c<N>-...` names. `dockerExec()` refuses any other container.
+7. **No real secrets.** Every password in this repository is a made-up value for a throwaway cluster and says so. Never put a real password or token in any file here, ignored or not: `facts.json` and your commits are meant to be pushed. A Secret value, a token or a snapshot never goes into a fact.
+8. **Pinned versions.** The kind node image is pinned by digest in `toolkit/kind/`. Images use version tags, never `:latest`.
+9. **Pin the cluster on commands you type.** The guard protects the scripts. It cannot protect a `kubectl` or `helm` command that you type yourself. Every typed command that changes a cluster carries `--context kind-kc-c<N>` (`--kube-context kind-kc-c<N>` for helm), with the number of that challenge. Read-only commands may stay short.

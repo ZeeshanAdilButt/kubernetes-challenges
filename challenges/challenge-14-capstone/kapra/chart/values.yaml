@@ -1,0 +1,22 @@
+# The values contract of the capstone. The tests and part 3's bad-release.yaml use these keys,
+# so keep them; add any others your templates need.
+web:
+  # The full image reference of daftar-web. values/kc-c14.yaml sets it by digest.
+  image: daftar-web:1.0.0
+  # VERSION of daftar-web; it answers with it in the x-web-version header.
+  version: "1.0.0"
+  # Replicas of daftar-web (2 or more).
+  replicas: 2
+api:
+  # The full image reference of daftar-api. values/kc-c14.yaml sets it by digest.
+  image: daftar-api:1.0.0
+  # VERSION of daftar-api.
+  version: "1.0.0"
+postgres:
+  # The full image reference of Postgres.
+  image: postgres:18.6-alpine
+db:
+  # The host the api connects to.
+  host: postgres
+  # The Secret that holds the password; created with kubectl, outside the chart.
+  secretName: kapra-db

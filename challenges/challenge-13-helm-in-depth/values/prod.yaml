@@ -1,0 +1,10 @@
+# Rendered only, never installed: kc-c13 has no external database.
+replicaCount: 3
+postgres:
+  enabled: false
+db:
+  host: kapra-db.prod.internal
+resources:
+  limits:
+    memory: 256Mi
+podLabels: null

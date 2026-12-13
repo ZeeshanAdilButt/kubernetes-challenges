@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+replicas:
+  - name: daftar-api
+    count: 2
+images:
+  - name: daftar-api
+    newTag: "1.0.1"

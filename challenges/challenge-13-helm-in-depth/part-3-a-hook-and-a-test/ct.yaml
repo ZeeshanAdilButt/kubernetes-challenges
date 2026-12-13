@@ -1,0 +1,13 @@
+chart-dirs:
+  - challenges/challenge-13-helm-in-depth/charts
+charts:
+  - challenges/challenge-13-helm-in-depth/charts/daftar-api
+validate-maintainers: false
+validate-chart-schema: false
+validate-yaml: false
+check-version-increment: false
+helm-dependency-extra-args:
+  - --plain-http
+helm-extra-args: --timeout 300s
+namespace: daftar-ct
+release-name: daftar-ct

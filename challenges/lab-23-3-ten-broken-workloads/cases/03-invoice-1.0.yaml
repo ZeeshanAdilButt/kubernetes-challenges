@@ -1,0 +1,41 @@
+# Case 03: release 1.0 of invoice, which runs now. Correct; start.mjs applies it. Do not edit.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: case-03
+  labels:
+    kc.lab: "23-3"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoice
+  namespace: case-03
+  labels:
+    app: invoice
+    kc.lab: "23-3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: invoice
+  template:
+    metadata:
+      labels:
+        app: invoice
+        kc.lab: "23-3"
+    spec:
+      containers:
+        - name: invoice
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: VERSION
+              value: "1.0.0"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

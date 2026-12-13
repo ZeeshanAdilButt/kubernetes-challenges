@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: daftar-config
+data:
+  LOG_LEVEL: info
+  config.json: |
+    {"greeting": "Welcome to Kapra", "pageSize": 20}

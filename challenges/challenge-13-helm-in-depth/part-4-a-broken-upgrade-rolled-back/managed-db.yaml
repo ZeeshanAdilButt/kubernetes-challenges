@@ -1,0 +1,3 @@
+# A managed database day: the in-chart Postgres off, and no db.host, on purpose.
+postgres:
+  enabled: false

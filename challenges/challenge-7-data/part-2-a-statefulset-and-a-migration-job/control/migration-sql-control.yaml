@@ -1,0 +1,19 @@
+# The control for run.mjs only: the starter SQL on its own table, products_control. Do not edit.
+# It is in this subfolder so that kubectl apply -f on the part folder never picks it up.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: migration-sql-control
+  labels:
+    kc.challenge: "7"
+data:
+  001-create-products.sql: |
+    CREATE TABLE products_control (
+      sku   text PRIMARY KEY,
+      name  text NOT NULL,
+      price integer NOT NULL
+    );
+    INSERT INTO products_control (sku, name, price) VALUES
+      ('KRT-BLU-M', 'Blue kurta, medium', 3200),
+      ('SCF-RED',   'Red scarf',           900),
+      ('DUP-GRN',   'Green dupatta',      1500);

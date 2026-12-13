@@ -1,0 +1,5 @@
+# Paste this at the end of charts/daftar-api/Chart.yaml
+dependencies:
+  - name: postgres
+    version: "~0.1.0"
+    repository: "oci://localhost:5001/charts/postgres"

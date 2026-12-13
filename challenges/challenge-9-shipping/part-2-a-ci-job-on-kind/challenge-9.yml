@@ -1,0 +1,42 @@
+name: challenge-9
+on:
+  pull_request:
+    paths:
+      - "apps/daftar-api/**"
+      - "challenges/challenge-9-shipping/**"
+      - ".github/workflows/challenge-9.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/daftar-api/**"
+      - "challenges/challenge-9-shipping/**"
+      - ".github/workflows/challenge-9.yml"
+permissions:
+  contents: read
+jobs:
+  chart-on-kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.2
+      - uses: helm/kind-action@v1
+        with:
+          version: v0.33.0
+          cluster_name: kc-c9
+          config: toolkit/kind/one-node.yaml
+      - name: Build the image
+        run: docker build -t daftar-api:1.0.0-ci apps/daftar-api
+      - name: Lint the chart
+        run: helm lint challenges/challenge-9-shipping/part-1-a-chart/chart/daftar-api --strict
+      - name: Template tests
+        run: node --test challenges/challenge-9-shipping/part-1-a-chart/template.test.mjs
+      - name: Install on kind
+        run: helm upgrade --install daftar-api challenges/challenge-9-shipping/part-1-a-chart/chart/daftar-api --namespace daftar-ci --create-namespace --set image.tag=1.0.0-ci
+      - name: Smoke test
+        run: helm test daftar-api --namespace daftar-ci --logs --timeout 120s

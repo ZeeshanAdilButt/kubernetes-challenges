@@ -1,0 +1,13 @@
+# The platform team's file for every new cluster, from an old runbook: a budget for CoreDNS.
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: coredns
+  namespace: kube-system
+  labels:
+    kc.lab: "23-5"
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      k8s-app: kube-dns

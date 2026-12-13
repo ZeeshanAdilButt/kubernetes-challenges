@@ -1,0 +1,19 @@
+# replicaCount is how many api Pods run
+replicaCount: 1
+# image is the api image and its pinned tag
+image:
+  repository: daftar-api
+  tag: "1.0.0"
+# env is passed to the container; VERSION is what the api reports
+env:
+  VERSION: "1.0.0"
+# nodeSelector, when set, limits the api to nodes with these labels
+nodeSelector: {}
+# resources are the requests and limits of the api container
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

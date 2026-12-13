@@ -1,0 +1,3 @@
+# Built by helm package and helm dependency build; never committed.
+dist/
+charts/daftar-api/charts/*.tgz

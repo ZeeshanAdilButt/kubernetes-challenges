@@ -1,0 +1,7 @@
+# The namespace of challenge 17. No LimitRange: every Pod in this challenge sets its own requests and limits.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c17
+  labels:
+    kc.challenge: "17"

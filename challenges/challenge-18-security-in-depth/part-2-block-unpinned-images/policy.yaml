@@ -1,0 +1,35 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: c18-trusted-images
+  labels:
+    kc.challenge: "18"
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, c.image.contains('registry.kapra.example/'))"
+      message: "images must come from registry.kapra.example"
+      reason: Forbidden
+    - expression: "object.spec.containers.all(c, c.image.contains('@sha256:'))"
+      message: "images must be pinned by digest (@sha256:...)"
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: c18-trusted-images
+  labels:
+    kc.challenge: "18"
+spec:
+  policyName: c18-trusted-images
+  validationActions: [Warn]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: c18-shop

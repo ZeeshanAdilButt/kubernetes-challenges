@@ -1,0 +1,47 @@
+# Part 3: the Pod runtime-check. Read its seccomp mode from inside with
+#   kubectl exec -n c18 runtime-check -- grep "^Seccomp:" /proc/1/status
+# A running Pod's security context cannot be updated: after a change, delete the Pod and apply again.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: runtime-check
+  namespace: c18
+  labels:
+    app: runtime-check
+    kc.challenge: "18"
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: Unconfined
+  containers:
+    - name: runtime-check
+      image: daftar-api:1.0.0
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8080
+      readinessProbe:
+        httpGet:
+          path: /ready
+          port: 8080
+        periodSeconds: 5
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        readOnlyRootFilesystem: true
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}

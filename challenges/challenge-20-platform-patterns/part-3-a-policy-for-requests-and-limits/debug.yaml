@@ -1,0 +1,26 @@
+# A teammate's debug Deployment for dev. It sets no requests or limits.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-debug
+  labels:
+    app.kubernetes.io/name: daftar-debug
+    kc.challenge: "20"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: daftar-debug
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: daftar-debug
+        kc.challenge: "20"
+    spec:
+      containers:
+        - name: daftar-debug
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080

@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  labels:
+    app: daftar-api
+    kc.challenge: "5"
+  annotations:
+    kubernetes.io/change-cause: "1.0.0 good"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "5"
+    spec:
+      terminationGracePeriodSeconds: 15
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "sleep 3 && exec node server.mjs"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: "1.0.0"
+            - name: WARMUP_MS
+              value: "2000"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5

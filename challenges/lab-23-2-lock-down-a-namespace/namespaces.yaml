@@ -1,0 +1,18 @@
+# The two namespaces of Kapra. kapra runs daftar-api and daftar-web; kapra-data runs Postgres.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra
+  labels:
+    kc.lab: "23-2"
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra-data
+  labels:
+    kc.lab: "23-2"
+    pod-security.kubernetes.io/enforce: baseline

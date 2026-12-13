@@ -1,0 +1,36 @@
+# Case 03, the new release 1.1 (03-invoice-1.0.yaml is what runs). Ticket: Invoice 1.1 never shipped: its apply step fails every time, and 1.0 keeps running.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoice
+  namespace: case-03
+  labels:
+    app: invoice
+    kc.lab: "23-3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: invoice
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: invoice
+        kc.lab: "23-3"
+        version: v2
+    spec:
+      containers:
+        - name: invoice
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: VERSION
+              value: "1.1.0"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

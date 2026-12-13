@@ -1,0 +1,13 @@
+# Nothing in or out of kapra unless a policy allows it.
+# Applied with -n kapra: kubectl apply -n kapra -f challenges/lab-23-2-lock-down-a-namespace/policies/
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  labels:
+    kc.lab: "23-2"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress

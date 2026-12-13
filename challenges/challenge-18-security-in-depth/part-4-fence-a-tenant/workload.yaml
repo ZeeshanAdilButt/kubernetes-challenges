@@ -1,0 +1,72 @@
+# Part 4 (given): the tenant's workload. It meets the restricted Pod Security level and
+# states its requests and limits, so the quota admits it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: tenant-b
+  labels:
+    app: shop
+    kc.challenge: "18"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+        kc.challenge: "18"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: shop
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+  namespace: tenant-b
+  labels:
+    app: shop
+    kc.challenge: "18"
+spec:
+  type: ClusterIP
+  selector:
+    app: shop
+  ports:
+    - port: 8080
+      targetPort: 8080

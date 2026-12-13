@@ -1,0 +1,22 @@
+# The namespace of the lab, and the toolkit's LimitRange copied from toolkit/limitrange.yaml,
+# so a container without its own numbers still gets a memory limit. Given; do not edit.
+# Apply this file first: kubectl apply -f challenges/lab-21-2-ship-and-expose/kapra/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kc-defaults
+  namespace: kapra
+  labels:
+    kc.toolkit: "limitrange"
+spec:
+  limits:
+    - type: Container
+      default:
+        memory: 256Mi
+      defaultRequest:
+        memory: 64Mi

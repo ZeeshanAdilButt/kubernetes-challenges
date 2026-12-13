@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  namespace: kapra
+# selector and ports go here
+spec: {}

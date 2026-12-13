@@ -1,0 +1,14 @@
+# The Service the rush goes through. Given; do not edit.
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  labels:
+    app: daftar-api
+    kc.lab: "22.3"
+spec:
+  selector:
+    app: daftar-api
+  ports:
+    - port: 8080
+      targetPort: 8080

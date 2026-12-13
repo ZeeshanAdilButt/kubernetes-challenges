@@ -1,0 +1,85 @@
+# Who may read each tenant's database password.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: db-secret-reader
+  namespace: shop-a
+  labels:
+    kc.lab: "26-2"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["db-password"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-reads-db-password
+  namespace: shop-a
+  labels:
+    kc.lab: "26-2"
+subjects:
+  - kind: ServiceAccount
+    name: api
+    namespace: shop-a
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: db-secret-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: db-secret-reader
+  namespace: shop-b
+  labels:
+    kc.lab: "26-2"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["db-password"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-reads-db-password
+  namespace: shop-b
+  labels:
+    kc.lab: "26-2"
+subjects:
+  - kind: ServiceAccount
+    name: api
+    namespace: shop-b
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: db-secret-reader
+---
+# added for a debugging tool in March
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: secret-reader
+  labels:
+    kc.lab: "26-2"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: debug-tool-secrets
+  labels:
+    kc.lab: "26-2"
+subjects:
+  - kind: Group
+    name: system:serviceaccounts
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: secret-reader

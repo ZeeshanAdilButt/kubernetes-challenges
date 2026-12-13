@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: daftar-api
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    kc.challenge: "9"
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: daftar-api
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: daftar-api
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        kc.challenge: "9"
+    spec:
+      containers:
+        - name: daftar-api
+          image: {{ include "daftar-api.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: {{ .Values.env.VERSION | quote }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: 8080
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: 8080
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}

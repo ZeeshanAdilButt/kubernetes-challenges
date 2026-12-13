@@ -1,0 +1,44 @@
+# Case 03. Ticket: "The report builder in c10-03 has waited since it was created."
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c10-03
+  labels:
+    kc.challenge: "10"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-builder
+  namespace: c10-03
+  labels:
+    app: report-builder
+    kc.challenge: "10"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report-builder
+  template:
+    metadata:
+      labels:
+        app: report-builder
+        kc.challenge: "10"
+    spec:
+      containers:
+        - name: report-builder
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+          resources:
+            # No memory request on purpose: Kubernetes copies the limit into the request.
+            requests:
+              cpu: 50m
+            limits:
+              cpu: 250m
+              memory: 64Gi

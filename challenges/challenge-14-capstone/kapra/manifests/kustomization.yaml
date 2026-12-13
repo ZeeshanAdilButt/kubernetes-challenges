@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kapra
+resources:
+  - namespace.yaml
+  - postgres.yaml
+# TODO: what is missing (the contract table in part-1-run-it/README.md has the names):
+# TODO: daftar-web and daftar-api, each a Deployment and a Service; the HPA of the api
+# TODO: the migration Job, with migrate.sql in a ConfigMap (a configMapGenerator can make it)
+# TODO: the NetworkPolicies: one default deny, then only the allows Kapra needs, DNS included
+# TODO: the two PodDisruptionBudgets, the Gateway kapra-gateway and the HTTPRoute kapra-web
+# TODO: a secretGenerator named kapra-db that reads db.env (challenge 4 part 3)

@@ -1,0 +1,13 @@
+# A teammate put an old header from a runbook on a newer body.
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: daftar-api
+  labels:
+    kc.challenge: "11"
+spec:
+  maxUnavailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      app: daftar-api

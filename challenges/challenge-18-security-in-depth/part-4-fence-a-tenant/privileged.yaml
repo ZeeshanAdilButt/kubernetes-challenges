@@ -1,0 +1,24 @@
+# Part 4 (given): a Pod that asks for privileged: true. Only ever dry-run:
+#   kubectl apply --dry-run=server -f privileged.yaml -n tenant-b
+# With enforce: restricted on tenant-b, Pod Security refuses it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: privileged
+  labels:
+    app: privileged
+    kc.challenge: "18"
+spec:
+  containers:
+    - name: privileged
+      image: daftar-api:1.0.0
+      imagePullPolicy: IfNotPresent
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi
+      securityContext:
+        privileged: true

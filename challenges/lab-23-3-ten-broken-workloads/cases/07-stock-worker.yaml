@@ -1,0 +1,78 @@
+# Case 07. Ticket: The stock worker finds no name since an egress deny went in.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: case-07
+  labels:
+    kc.lab: "23-3"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-worker
+  namespace: case-07
+  labels:
+    app: stock-worker
+    kc.lab: "23-3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-worker
+  template:
+    metadata:
+      labels:
+        app: stock-worker
+        kc.lab: "23-3"
+    spec:
+      containers:
+        - name: stock-worker
+          image: busybox:1.37.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "while true; do nslookup kubernetes.default.svc.cluster.local; sleep 5; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: case-07
+  labels:
+    kc.lab: "23-3"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: case-07
+  labels:
+    kc.lab: "23-3"
+spec:
+  podSelector:
+    matchLabels:
+      app: stock-sync
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

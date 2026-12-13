@@ -1,0 +1,76 @@
+# What the restore must bring back. Given; do not edit. The password is not a real one.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra
+  labels:
+    kc.challenge: "24"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.challenge: "24"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "24"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kapra-settings
+  namespace: kapra
+  labels:
+    kc.challenge: "24"
+data:
+  greeting: salam from kapra
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-password
+  namespace: kapra
+  labels:
+    kc.challenge: "24"
+type: Opaque
+stringData:
+  password: not-a-real-password
+---
+apiVersion: kapra.example.com/v1
+kind: SaleDay
+metadata:
+  name: eid-sale
+  namespace: kapra
+  labels:
+    kc.challenge: "24"
+spec:
+  discountPercent: 20
+  startsAt: "2026-12-01"

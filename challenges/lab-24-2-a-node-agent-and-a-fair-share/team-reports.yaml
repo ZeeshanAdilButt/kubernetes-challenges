@@ -1,0 +1,23 @@
+# The reports team's namespace and its share of the cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-reports
+  labels:
+    kc.challenge: "24"
+    pod-security.kubernetes.io/enforce: baseline
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: reports-quota
+  namespace: team-reports
+  labels:
+    kc.challenge: "24"
+spec:
+  hard:
+    requests.cpu: 500m
+    requests.memory: 512Mi
+    limits.cpu: "1"
+    limits.memory: 1Gi
+    pods: "4"

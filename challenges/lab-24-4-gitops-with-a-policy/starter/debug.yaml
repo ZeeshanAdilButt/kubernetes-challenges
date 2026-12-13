@@ -1,0 +1,27 @@
+# A teammate's debug Deployment for the shop. It sets no requests or limits.
+# Copy it to gitops/overlays/shop/debug.yaml and list it in the overlay.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-debug
+  labels:
+    app.kubernetes.io/name: daftar-debug
+    kc.challenge: "24"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: daftar-debug
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: daftar-debug
+        kc.challenge: "24"
+    spec:
+      containers:
+        - name: daftar-debug
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080

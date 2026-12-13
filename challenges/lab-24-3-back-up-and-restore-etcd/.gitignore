@@ -1,0 +1,5 @@
+# A snapshot holds every Secret of the cluster: never track it.
+*.db
+*.sha256
+.lab-start.json
+.lab-state.json

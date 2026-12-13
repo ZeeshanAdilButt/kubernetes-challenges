@@ -1,0 +1,45 @@
+# daftar-api, released this morning as 1.1.0.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: kapra
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        version: "1.1.0"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DB_URL
+              value: postgres://kapra@postgres:5432/kapra
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kapra-db
+                  key: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  namespace: kapra
+spec:
+  selector:
+    app: daftar-api
+    version: "1.0.0"
+  ports:
+    - port: 80
+      targetPort: http

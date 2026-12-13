@@ -1,0 +1,16 @@
+# The door for the load: a LoadBalancer Service, served by cloud-provider-kind in a second terminal.
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.lab: "23-5"
+spec:
+  type: LoadBalancer
+  selector:
+    app: daftar-api
+  ports:
+    - port: 80
+      targetPort: 8080

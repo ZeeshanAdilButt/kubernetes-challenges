@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kapra-settings
+  namespace: c12
+  labels:
+    kc.challenge: "12"
+data:
+  greeting: "salam from kapra"

@@ -1,0 +1,8 @@
+apiVersion: kapra.example/v1
+kind: Backup
+metadata:
+  name: no-database
+  labels:
+    kc.challenge: "16"
+spec:
+  retries: 1

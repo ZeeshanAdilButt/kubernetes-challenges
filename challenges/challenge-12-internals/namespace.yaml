@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c12
+  labels:
+    kc.challenge: "12"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: c12-defaults
+  namespace: c12
+  labels:
+    kc.challenge: "12"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 128Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 64Mi

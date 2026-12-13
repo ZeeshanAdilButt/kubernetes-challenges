@@ -1,0 +1,22 @@
+# The web page may call the api on 8080.
+# Applied with -n kapra: kubectl apply -n kapra -f challenges/lab-23-2-lock-down-a-namespace/policies/
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-web-to-api
+  labels:
+    kc.lab: "23-2"
+spec:
+  podSelector:
+    matchLabels:
+      app: daftar-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: web
+      ports:
+        - protocol: TCP
+          port: 8080

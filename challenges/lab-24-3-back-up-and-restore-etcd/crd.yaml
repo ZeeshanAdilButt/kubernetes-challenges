@@ -1,0 +1,31 @@
+# The SaleDay custom resource: stored in etcd like any other object. Given; do not edit.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: saledays.kapra.example.com
+  labels:
+    kc.challenge: "24"
+spec:
+  group: kapra.example.com
+  scope: Namespaced
+  names:
+    kind: SaleDay
+    plural: saledays
+    singular: saleday
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                discountPercent:
+                  type: integer
+                  minimum: 0
+                  maximum: 90
+                startsAt:
+                  type: string

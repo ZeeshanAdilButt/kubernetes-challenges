@@ -1,0 +1,51 @@
+# Part 3 (given): a Pod that asks for AppArmor RuntimeDefault by name. On a host kernel without
+# AppArmor the kubelet refuses it. On a host kernel with AppArmor the kubelet admits it, but containerd
+# inside a kind node cannot apply a profile, so the container fails with "apparmor is not supported".
+# (enforce) in /proc/1/attr/current needs a real node. kubectl describe says which refusal you got.
+# Both refusals are results.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: apparmor-check
+  namespace: c18
+  labels:
+    app: apparmor-check
+    kc.challenge: "18"
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: apparmor-check
+      image: daftar-api:1.0.0
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8080
+      readinessProbe:
+        httpGet:
+          path: /ready
+          port: 8080
+        periodSeconds: 5
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        readOnlyRootFilesystem: true
+        appArmorProfile:
+          type: RuntimeDefault
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}

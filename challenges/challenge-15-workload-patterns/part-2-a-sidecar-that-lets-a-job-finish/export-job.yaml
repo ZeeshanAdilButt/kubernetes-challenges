@@ -1,0 +1,34 @@
+# The daily export: export writes five lines and ends, log-shipper follows the file.
+# Fix it so the Job completes when the export does.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: daily-export
+  namespace: default
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: logs
+          emptyDir: {}
+      containers:
+        - name: export
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "for i in 1 2 3 4 5; do echo export line $i >> /logs/export.log; sleep 2; done"]
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }
+          volumeMounts:
+            - { name: logs, mountPath: /logs }
+        - name: log-shipper
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "touch /logs/export.log; exec tail -F /logs/export.log"]
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 50m, memory: 64Mi }
+          volumeMounts:
+            - { name: logs, mountPath: /logs }

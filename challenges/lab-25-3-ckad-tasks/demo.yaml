@@ -1,0 +1,79 @@
+# The lab's namespaces: demo, with a sample Deployment menu for trying commands, and ckad,
+# where the six tasks go (it starts empty). Both carry the toolkit's LimitRange kc-defaults
+# (copied from toolkit/limitrange.yaml), so a Pod you make without resources still gets a
+# memory request and limit. Applied by start.mjs; do not edit.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    kc.lab: "25-3"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kc-defaults
+  namespace: demo
+  labels:
+    kc.toolkit: "limitrange"
+spec:
+  limits:
+    - type: Container
+      default:
+        memory: 256Mi
+      defaultRequest:
+        memory: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: menu
+  namespace: demo
+  labels:
+    app: menu
+    kc.lab: "25-3"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: menu
+  template:
+    metadata:
+      labels:
+        app: menu
+        kc.lab: "25-3"
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ckad
+  labels:
+    kc.lab: "25-3"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: kc-defaults
+  namespace: ckad
+  labels:
+    kc.toolkit: "limitrange"
+spec:
+  limits:
+    - type: Container
+      default:
+        memory: 256Mi
+      defaultRequest:
+        memory: 64Mi

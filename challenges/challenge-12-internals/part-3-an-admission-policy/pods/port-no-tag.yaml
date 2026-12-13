@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: port-no-tag
+  labels:
+    kc.challenge: "12"
+spec:
+  containers:
+    - name: app
+      image: localhost:5001/daftar-api
+      imagePullPolicy: IfNotPresent
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi

@@ -1,0 +1,1 @@
+# TODO: write the items test: copy test-ready.yaml, name it {{ .Release.Name }}-test-items, call /items, print items and the length of the array, exit 0 only on a 200 with an array that is not empty.

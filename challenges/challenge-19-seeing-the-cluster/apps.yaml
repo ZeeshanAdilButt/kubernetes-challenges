@@ -1,0 +1,141 @@
+# Challenge 19: the Namespace kapra and its three Deployments (given, applied by tools/setup.mjs).
+#   daftar-api     2 copies, healthy, behind the Service daftar-api on port 8080
+#   daftar-report  1 copy, its liveness probe asks /healthz, which answers 404: it restarts again and again
+#   daftar-batch   1 copy, asks for 64 CPUs: no node can hold it, so it stays Pending
+# Part 3 replaces the daftar-api Deployment with your sized deployment.yaml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra
+  labels:
+    kc.challenge: "19"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.challenge: "19"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "19"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.challenge: "19"
+spec:
+  selector:
+    app: daftar-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-report
+  namespace: kapra
+  labels:
+    app: daftar-report
+    kc.challenge: "19"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-report
+  template:
+    metadata:
+      labels:
+        app: daftar-report
+        kc.challenge: "19"
+    spec:
+      containers:
+        - name: daftar-report
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-batch
+  namespace: kapra
+  labels:
+    app: daftar-batch
+    kc.challenge: "19"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daftar-batch
+  template:
+    metadata:
+      labels:
+        app: daftar-batch
+        kc.challenge: "19"
+    spec:
+      containers:
+        - name: daftar-batch
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "64"
+              memory: 64Mi
+            limits:
+              cpu: "64"
+              memory: 64Mi

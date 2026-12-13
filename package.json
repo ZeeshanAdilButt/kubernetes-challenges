@@ -1,0 +1,13 @@
+{
+  "name": "kubernetes-challenges",
+  "private": true,
+  "description": "Kubernetes in Practice challenges: kind clusters on your laptop, measured with Node.js scripts. No npm dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "check": "node toolkit/check-setup.mjs",
+    "test:toolkit": "node --test toolkit/*.test.mjs"
+  }
+}

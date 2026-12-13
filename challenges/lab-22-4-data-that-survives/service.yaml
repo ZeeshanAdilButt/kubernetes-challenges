@@ -1,0 +1,14 @@
+# The Service the StatefulSet names. postgres-0.postgres must resolve to the Pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+    kc.lab: "22.4"
+spec:
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432

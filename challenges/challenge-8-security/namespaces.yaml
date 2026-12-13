@@ -1,0 +1,21 @@
+# The two Namespaces of challenge 8, used by all three parts.
+#   kapra       the api. It starts on the careful path of chapter 9.3: warn and audit at
+#               restricted, enforce still at baseline. Part 2 raises enforce to restricted.
+#   kapra-data  Postgres. It stays at baseline in this challenge.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra
+  labels:
+    kc.challenge: "8"
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra-data
+  labels:
+    kc.challenge: "8"
+    pod-security.kubernetes.io/enforce: baseline

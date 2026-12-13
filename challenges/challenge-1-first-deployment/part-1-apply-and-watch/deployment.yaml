@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+spec:
+  replicas: 1                 # TODO: three copies
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:latest   # TODO: the tag you loaded into kind
+          ports:
+            - containerPort: 8080

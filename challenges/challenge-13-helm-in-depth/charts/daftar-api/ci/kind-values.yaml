@@ -1,0 +1,2 @@
+# Used by ct install (part 3): one replica is enough to prove the chart installs and its tests pass.
+replicaCount: 1

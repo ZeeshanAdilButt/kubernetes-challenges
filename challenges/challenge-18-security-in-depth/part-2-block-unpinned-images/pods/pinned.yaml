@@ -1,0 +1,20 @@
+# Part 2 (given, not changed): Pod pinned for a server-side dry run. The digest is made up:
+# a dry run never pulls an image. No namespace here: the command names it with -n.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pinned
+  labels:
+    app: pinned
+    kc.challenge: "18"
+spec:
+  containers:
+    - name: app
+      image: registry.kapra.example/daftar-api@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi

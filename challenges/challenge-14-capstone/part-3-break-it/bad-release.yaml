@@ -1,0 +1,5 @@
+# A bad release on purpose: a new api version that points at a database host that does not exist.
+api:
+  version: "1.2.0"
+db:
+  host: postgres-primary

@@ -1,0 +1,76 @@
+# The platform's namespace and two tenants, each at Pod Security restricted, with a LimitRange.
+# Given; do not change.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: stallbook
+  labels:
+    kc.lab: "26-2"
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: stallbook-defaults
+  namespace: stallbook
+  labels:
+    kc.lab: "26-2"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 256Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-a
+  labels:
+    kc.lab: "26-2"
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: shop-a-defaults
+  namespace: shop-a
+  labels:
+    kc.lab: "26-2"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 256Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-b
+  labels:
+    kc.lab: "26-2"
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: shop-b-defaults
+  namespace: shop-b
+  labels:
+    kc.lab: "26-2"
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 500m
+        memory: 256Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi

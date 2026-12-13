@@ -1,0 +1,46 @@
+# The load for the drain proof: 20 requests a second to the storefront, from the control-plane
+# node, so the drain never evicts the thing that measures it. run.mjs drain applies it, with the
+# ConfigMap lab-load-script made from toolkit/load.js. Given; do not change.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab-load
+  namespace: stallbook
+  labels:
+    app: lab-load
+    kc.lab: "26-2"
+spec:
+  restartPolicy: Never
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: load
+      image: daftar-api:1.0.0
+      imagePullPolicy: IfNotPresent
+      command: ["node", "/load/load.js", "http://storefront.stallbook.svc.cluster.local:8080/", "--rate", "20", "--seconds", "150"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: load
+          mountPath: /load
+  volumes:
+    - name: load
+      configMap:
+        name: lab-load-script

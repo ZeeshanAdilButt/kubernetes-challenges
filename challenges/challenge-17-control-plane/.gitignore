@@ -1,0 +1,8 @@
+# Challenge 17 makes key material and etcd snapshots. None of it may ever be committed.
+*.key
+*.crt
+*.csr
+*.db
+*.b64
+*.sha256
+backup/

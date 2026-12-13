@@ -1,0 +1,34 @@
+# The Kapra team's role in c17, and who gets it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kapra-dev
+  namespace: c17
+  labels:
+    kc.challenge: "17"
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kapra-dev
+  namespace: c17
+  labels:
+    kc.challenge: "17"
+subjects:
+  - kind: User
+    name: Amina
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: kapra-dev
+  apiGroup: rbac.authorization.k8s.io

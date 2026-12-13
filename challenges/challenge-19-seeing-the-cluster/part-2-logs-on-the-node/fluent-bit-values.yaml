@@ -1,0 +1,38 @@
+# Fluent Bit chart 0.58.3 (Fluent Bit 5.1.3) values for challenge 19 part 2.
+#   helm install fluent-bit fluent/fluent-bit --version 0.58.3 -n logging --create-namespace -f <this file> --wait
+# A DaemonSet: one agent per node. It tails the container log files on the node, adds the Pod's
+# Kubernetes metadata with the Kubernetes filter, and prints every record as one JSON line to its
+# own stdout, so `kubectl -n logging logs daemonset/fluent-bit` shows what it collected.
+# No log store: no systemd input and no Elasticsearch output.
+kind: DaemonSet
+labels:
+  kc.challenge: "19"
+podLabels:
+  kc.challenge: "19"
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+config:
+  inputs: |
+    [INPUT]
+        Name tail
+        Path /var/log/pods/*.log
+        multiline.parser docker, cri
+        Tag kube.*
+        Mem_Buf_Limit 5MB
+        Skip_Long_Lines On
+  filters: |
+    [FILTER]
+        Name kubernetes
+        Match kube.*
+        Merge_Log On
+        Keep_Log Off
+  outputs: |
+    [OUTPUT]
+        Name stdout
+        Match kube.*
+        Format json_lines

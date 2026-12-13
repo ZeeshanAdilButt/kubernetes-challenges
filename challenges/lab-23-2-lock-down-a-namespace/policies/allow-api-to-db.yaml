@@ -1,0 +1,25 @@
+# The api may send to Postgres in kapra-data on 5432.
+# Applied with -n kapra: kubectl apply -n kapra -f challenges/lab-23-2-lock-down-a-namespace/policies/
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-db
+  labels:
+    kc.lab: "23-2"
+spec:
+  podSelector:
+    matchLabels:
+      app: daftar-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kapra-data
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432

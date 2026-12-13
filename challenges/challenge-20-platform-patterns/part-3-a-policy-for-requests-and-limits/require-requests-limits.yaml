@@ -1,0 +1,27 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-requests-limits
+  labels:
+    kc.challenge: "20"
+spec:
+  validationActions:
+    - Audit
+  autogen:
+    podControllers:
+      controllers: [deployments, statefulsets, jobs, cronjobs]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  variables:
+    - name: allContainers
+      expression: "object.spec.containers + object.spec.?initContainers.orValue([])"
+  validations:
+    - expression: >-
+        variables.allContainers.all(c, has(c.resources) &&
+        has(c.resources.requests) && has(c.resources.requests.cpu) && has(c.resources.requests.memory) &&
+        has(c.resources.limits) && has(c.resources.limits.cpu) && has(c.resources.limits.memory))
+      message: "Every container needs CPU and memory requests and limits."

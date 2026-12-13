@@ -1,0 +1,7 @@
+# The platform team's file for every new cluster: the Kapra namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kapra
+  labels:
+    kc.lab: "23-5"

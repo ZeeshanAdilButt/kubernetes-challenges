@@ -1,0 +1,42 @@
+# daftar-api for the sale rush. The resources were copied from the old server's spec sheet.
+# Measure first (measure.mjs), then size them by the rule in the README.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  labels:
+    app: daftar-api
+    kc.lab: "22.3"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.lab: "22.3"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          resources:
+            requests:
+              cpu: "64"
+              memory: 64Gi
+            limits:
+              cpu: "64"
+              memory: 64Gi

@@ -1,0 +1,3 @@
+# The plain file before sops encrypts it, and any age key file: never in Git.
+prod-db.yaml
+*age*.txt

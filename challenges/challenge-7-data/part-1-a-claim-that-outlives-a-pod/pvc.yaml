@@ -1,0 +1,13 @@
+# The claim for your Postgres: 1Gi, one node at a time.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  labels:
+    kc.challenge: "7"
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: fast-ssd
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,47 @@
+# Challenge 19 part 3: the daftar-api Deployment, sized by guess (500m and 512Mi, as in chapter 19.4).
+# Replace the four values under resources with sizes from your own numbers (chapter 19.5's rule):
+#   memory request = memory limit = ceil(c19.p3.peak_working_set_mi x 1.25), in Mi
+#   cpu request = c19.p3.cpu_p95_m rounded up to the next 10m; cpu limit = twice the cpu request
+#   kubectl apply -f challenges/challenge-19-seeing-the-cluster/part-3-metrics-and-right-sizing/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daftar-api
+  namespace: kapra
+  labels:
+    app: daftar-api
+    kc.challenge: "19"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: daftar-api
+  template:
+    metadata:
+      labels:
+        app: daftar-api
+        kc.challenge: "19"
+    spec:
+      containers:
+        - name: daftar-api
+          image: daftar-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
