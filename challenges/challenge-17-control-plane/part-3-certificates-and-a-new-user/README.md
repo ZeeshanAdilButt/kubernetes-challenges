@@ -69,7 +69,7 @@ Never use `kubectl config use-context amina@kc-c17`: every script's guard needs 
 
 ## The facts
 
-`c17.p3.apiserver_residual_days` (300 to 366), `c17.p3.ca_residual_years` (8 or more), `c17.p3.apiserver_renewed` and `c17.p3.restarted_after_renewal` (true), `c17.p3.csr_signer` (`kubernetes.io/kube-apiserver-client`), `c17.p3.csr_condition` (`Approved,Issued`), `c17.p3.amina_cert_hours` (about 24), `c17.p3.amina_user` (`amina`), `c17.p3.amina_groups`, `c17.p3.amina_can_delete_deployments` and `c17.p3.amina_can_list_pods` (true), `c17.p3.amina_can_get_secrets` and `c17.p3.amina_can_list_pods_in_default` (false).
+`c17.p3.apiserver_residual_days` (300 to 366), `c17.p3.ca_residual_years` (8 or more), `c17.p3.apiserver_renewed` and `c17.p3.restarted_after_renewal` (true), `c17.p3.csr_signer` (`kubernetes.io/kube-apiserver-client`), `c17.p3.csr_condition` (`Approved,Issued`; the API stores only `Approved`, and `run.mjs` adds `Issued` when the certificate exists, as `kubectl get csr` does), `c17.p3.amina_cert_hours` (about 24), `c17.p3.amina_user` (`amina`), `c17.p3.amina_groups`, `c17.p3.amina_can_delete_deployments` and `c17.p3.amina_can_list_pods` (true), `c17.p3.amina_can_get_secrets` and `c17.p3.amina_can_list_pods_in_default` (false).
 
 ## Docker Desktop, WSL2 and Codespaces
 

@@ -70,7 +70,7 @@ git commit -m "Lab 24.2: a node agent and a fair share"
 git push
 ```
 
-`run.mjs` also runs two experiments of its own. It scales `report-worker` to 6 and reads which quota line stops it. Then it fills `kc-c24-worker` with a Pod of no class (in a namespace `l24-filler` it deletes afterwards), raises the agent's CPU request, times how long the agent takes to make room by preemption, and puts your `node-agent.yaml` back. It writes `l24.2.node_count`, `tainted_nodes`, `agent_desired`, `agent_ready`, `agent_nodes`, `agent_priority`, `reports_running`, `reports_priority`, `quota_used_cpu_m`, `scaled_running`, `scaled_refusal`, `critical_refused_in_reports`, `critical_admitted_in_default`, `preempted_filler`, `preempt_to_ready_s`, `agent_cpu_m_max` and `minutes`. To check only your files: `KC_STATIC_ONLY=1 node --test $L/test.mjs`.
+`run.mjs` also runs two experiments of its own. It scales `report-worker` to 6 and reads which quota line stops it. Then it fills `kc-c24-worker` with a Pod of no class (in a namespace `l24-filler` it deletes afterwards), raises the agent's CPU request, times how long the agent takes to make room by preemption, waits up to 15 seconds for the `Preempted` event to appear (the scheduler writes it a moment after the new agent is Ready), and puts your `node-agent.yaml` back. It writes `l24.2.node_count`, `tainted_nodes`, `agent_desired`, `agent_ready`, `agent_nodes`, `agent_priority`, `reports_running`, `reports_priority`, `quota_used_cpu_m`, `scaled_running`, `scaled_refusal`, `critical_refused_in_reports`, `critical_admitted_in_default`, `preempted_filler`, `preempt_to_ready_s`, `agent_cpu_m_max` and `minutes`. To check only your files: `KC_STATIC_ONLY=1 node --test $L/test.mjs`.
 
 ## Where you run it
 
@@ -90,6 +90,7 @@ git push
 | No `report-worker` Pods after the LimitRange | Run `kubectl --context kind-kc-c24 rollout restart deployment/report-worker -n team-reports`, then read the newest events. |
 | `must specify limits.cpu` in the events | The LimitRange has no `default` entry, or it is in another namespace. It needs `default` and `defaultRequest`. |
 | `kubectl top` says `Metrics API not available` | metrics-server needs a minute after setup. Check `kubectl get deployment metrics-server -n kube-system`. |
+| `preempted_filler` is false although your files are right | The run read the event too early. Run `node $L/run.mjs` once more. Nothing is wrong in your files. |
 | `fill in every ____ in findings.md` | Replace every blank with a sentence in your own words, then run the test again. |
 
 ## Cleanup

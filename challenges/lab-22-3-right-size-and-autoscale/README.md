@@ -53,7 +53,7 @@ Install metrics-server (the script adds `--kubelet-insecure-tls`, which kind nee
 node challenges/lab-22-3-right-size-and-autoscale/install-metrics-server.mjs
 kubectl top nodes
 node challenges/lab-22-3-right-size-and-autoscale/measure.mjs
-node toolkit/facts.js l22.3.measured
+node toolkit/facts.js l22.3
 ```
 
 Apply the rule to your two numbers and write them into `deployment.yaml`. Write `hpa.yaml`: an `autoscaling/v2` HPA named `daftar-api` with a floor of 2, a ceiling of 6, a CPU target of 60 percent and a scale-down window of 600 seconds. One node holds 6 small copies on a laptop. Apply both, watch the HPA in a second terminal, and run the rush:
@@ -93,7 +93,7 @@ The test checks your file against your own measured numbers, so a value copied f
 | Pods stay `Pending` after your change | Read `kubectl describe pod`. A request is still above the node's allocatable, or the old Pods are still there. |
 | `kubectl top` says the Metrics API is not available | metrics-server is not ready yet. Wait a minute after the install script, then try again. |
 | The HPA shows `cpu: <unknown>/60%` | Read `kubectl describe hpa daftar-api`. Most often the container has no CPU request, or metrics-server is not ready. |
-| The test says your memory does not follow the rule | Compare with `node toolkit/facts.js l22.3.measured`. Request and limit must be equal, the peak plus 25 percent. |
+| The test says your memory does not follow the rule | Compare with `node toolkit/facts.js l22.3` (it prints every fact of this lab, the two `measured_` ones among them). Request and limit must be equal, the peak plus 25 percent. |
 | The HPA stays at 2 during the rush | The CPU request is far above the measured use, so the percentage stays low. Size it from your own 95th percentile. |
 | A container is `OOMKilled` | The memory limit is below what the Pod needs. Measure again and check the rounding. |
 | `ImagePullBackOff` for daftar-api | The image is not in the new cluster. Run the `kind load docker-image` command again. |

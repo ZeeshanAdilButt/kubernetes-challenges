@@ -134,8 +134,8 @@ export async function main() {
     } catch {
       say("the new agent Pod on kc-c24-worker was not Ready within 180 s");
     }
-    const ev = kubectlJson(["get", "events", "-n", "l24-filler", "--field-selector", "involvedObject.name=filler,reason=Preempted"]).items;
-    preempted = ev.length > 0;
+    // The scheduler writes the Preempted event when it preempts, but the event can reach the API a little after the new agent Pod is Ready. Poll for it for 15 s instead of reading once.
+    preempted = await waitFor(() => kubectlJson(["get", "events", "-n", "l24-filler", "--field-selector", "involvedObject.name=filler,reason=Preempted"]).items.length > 0, 15000, { intervalMs: 1000 }).then(() => true, () => false);
   } finally {
     kubectlRun(["apply", "-f", path.join(here, "node-agent.yaml")]);
     kubectlRun(["rollout", "status", "daemonset/kapra-agent", "-n", "kapra-system", "--timeout=180s"]);

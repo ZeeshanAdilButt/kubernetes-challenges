@@ -78,7 +78,7 @@ export function checkAnswers(answers, pods, events) {
   const add = (key, ok, why) => out.push({ key, ok, line: `${key}: ${JSON.stringify(a[key] ?? "")} ${ok ? "matches the cluster" : `does not match: ${why}`}` });
   add("restarting_pod", Boolean(report) && a.restarting_pod === report, report ? "it is not the name of the daftar-report Pod that keeps restarting (kubectl get pods -n kapra --sort-by='.status.containerStatuses[0].restartCount')" : "no daftar-report Pod found in kapra: run tools/setup.mjs");
   add("restarting_event_reason", a.restarting_event_reason === "Unhealthy" && Boolean(report) && hasEvent(events, report, "Unhealthy"), "write the reason of the warning that explains the restarts, not the BackOff that follows them (kubectl events -n kapra --types Warning)");
-  add("pending_pod", Boolean(batch) && a.pending_pod === batch, batch ? "it is not the name of the Pending Pod (kubectl get pods -n kapra --field-selector=status.phase=Pending)" : "no Pending daftar-batch Pod found in kapra: run tools/setup.mjs");
+  add("pending_pod", Boolean(batch) && a.pending_pod === batch, batch ? "it is not the name of the Pending Pod (kubectl get pods -n kapra -l app=daftar-batch)" : "no Pending daftar-batch Pod found in kapra: run tools/setup.mjs");
   add("pending_event_reason", a.pending_event_reason === "FailedScheduling" && Boolean(batch) && hasEvent(events, batch, "FailedScheduling"), "write the reason of the warning on the Pending Pod (kubectl events -n kapra --types Warning)");
   return out;
 }

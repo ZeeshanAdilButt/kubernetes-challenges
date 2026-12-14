@@ -70,7 +70,8 @@ say(`serviceaccount kapra/daftar-api automountServiceAccountToken: ${automount} 
 
 // 4. ClusterRoleBindings that reach any ServiceAccount in kapra.
 const crbs = kubectlJson(["get", "clusterrolebindings"]).items;
-const wide = crbs.filter((b) => (b.subjects ?? []).some((s) =>
+// Bindings that Kubernetes ships itself (names that start with "system:") are not counted.
+const wide = crbs.filter((b) => !b.metadata.name.startsWith("system:") && (b.subjects ?? []).some((s) =>
   (s.kind === "ServiceAccount" && s.namespace === "kapra") ||
   (s.kind === "Group" && (s.name === "system:serviceaccounts" || s.name === "system:serviceaccounts:kapra"))));
 facts["c8.p1.wide_bindings_to_kapra"] = wide.length;

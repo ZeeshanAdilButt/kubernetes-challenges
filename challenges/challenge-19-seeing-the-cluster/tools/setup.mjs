@@ -7,7 +7,7 @@
 //    is in this folder, else the pinned release URL below), adds --kubelet-insecure-tls to the
 //    container args once (kind's kubelet serves a self-signed certificate: for testing only),
 //    and waits for the rollout.
-// 3. Applies apps.yaml (Namespace kapra, daftar-api, daftar-report, daftar-batch) and waits for daftar-api.
+// 3. Applies apps.yaml (Namespace kapra, daftar-api, daftar-report, daftar-batch) and waits until daftar-api is Available (one ready copy).
 // 4. Polls `kubectl top nodes` every 5 s for up to 120 s and prints when it first answers.
 // Run it again at any time: every step is safe to repeat.
 
@@ -58,9 +58,14 @@ console.log("metrics-server: rolled out");
 // The apps
 kubectl(["apply", "-f", path.join(here, "..", "apps.yaml")]);
 console.log("apps.yaml applied: Namespace kapra, Deployments daftar-api, daftar-report, daftar-batch");
-const rollout = kubectlRun(["-n", "kapra", "rollout", "status", "deployment/daftar-api", "--timeout=180s"]);
-if (rollout.code !== 0) stop(`daftar-api did not become ready within 180 s: ${(rollout.stderr || rollout.stdout).trim()}\n  look with: kubectl get pods -n kapra and kubectl describe pod -n kapra -l app=daftar-api`);
-console.log("daftar-api: 2 of 2 ready");
+// One ready copy is enough (the Deployment is Available). On a node with 2 CPUs the second copy can stay Pending.
+const rollout = kubectlRun(["-n", "kapra", "wait", "--for=condition=Available", "deployment/daftar-api", "--timeout=180s"]);
+if (rollout.code !== 0) stop(`daftar-api did not become available within 180 s: ${(rollout.stderr || rollout.stdout).trim()}\n  look with: kubectl get pods -n kapra and kubectl describe pod -n kapra -l app=daftar-api`);
+const api = kubectlJson(["-n", "kapra", "get", "deployment", "daftar-api"]);
+const apiReady = api.status?.readyReplicas ?? 0;
+const apiWanted = api.spec?.replicas ?? 0;
+console.log(`daftar-api: ${apiReady} of ${apiWanted} ready`);
+if (apiReady < apiWanted) console.log("  note: a copy of daftar-api is Pending, most likely because the node has too few CPUs (the lab needs 3 or more). Part 1 still works. Take the light path of part 3.");
 
 // kubectl top nodes
 const started = Date.now();

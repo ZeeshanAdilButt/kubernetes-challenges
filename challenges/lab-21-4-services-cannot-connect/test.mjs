@@ -165,14 +165,14 @@ test("live: api to database: DB_URL names postgres.kapra-data, no Service postgr
   passed.add("db");
 });
 
-test("live: a Pod in kapra reaches http://daftar-api/ and resolves postgres.kapra-data", live, async () => {
+test("live: a Pod in kapra reaches http://daftar-api/ and resolves postgres.kapra-data.svc.cluster.local", live, async () => {
   needGuard();
   const s = service("postgres", DATA_NS);
   assert.ok(s, "Service postgres not found in kapra-data");
   const p = await probeInside();
   assert.ok(p.wgetOk, `a busybox Pod in kapra got no answer from http://daftar-api/:\n${p.logs.trim()}`);
-  assert.equal(p.nslookupExit, 0, `nslookup postgres.kapra-data from a Pod in kapra exited ${p.nslookupExit}:\n${p.logs.trim()}`);
-  assert.ok(p.logs.includes(s.spec.clusterIP), `nslookup postgres.kapra-data did not answer ${s.spec.clusterIP}, the cluster IP of the Service:\n${p.logs.trim()}`);
+  assert.equal(p.nslookupExit, 0, `nslookup postgres.kapra-data.svc.cluster.local from a Pod in kapra exited ${p.nslookupExit}:\n${p.logs.trim()}`);
+  assert.ok(p.logs.includes(s.spec.clusterIP), `nslookup postgres.kapra-data.svc.cluster.local did not answer ${s.spec.clusterIP}, the cluster IP of the Service:\n${p.logs.trim()}`);
   passed.add("inside");
 });
 

@@ -52,7 +52,7 @@ The context line must print `kind-kc-c6`. Nothing new is downloaded in this part
 | 14 | `node toolkit/facts.js c6.p1` | your nine `c6.p1` facts |
 | 15 | `node --test challenges/challenge-6-resources/part-1-oomkilled/test.mjs` | passes |
 
-How you know it is right: step 13 shows your Pod with 0 restarts after the same export, and step 9 now reports the QoS class that the chapter says a Pod gets when its requests equal its limits. You choose the numbers and the shape; the test in step 15 says if they do not fit.
+How you know it is right: step 13 shows your Pod with 0 restarts after the same export, and step 9, run again, still reports `Burstable`. The memory request equals the limit, but the CPU request (100m) does not equal the CPU limit (500m). A Pod is `Guaranteed` only when every container has a request equal to its limit for both CPU and memory (Kubernetes Pod QoS page). The test checks only the memory request and limit. You choose the numbers and the shape; the test in step 15 says if they do not fit.
 
 ## What run.mjs records
 

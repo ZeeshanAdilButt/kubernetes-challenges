@@ -19,7 +19,7 @@ About 35 minutes. Cluster `kc-c8` (one node), context `kind-kc-c8`. Every script
 | `serviceaccounts.yaml` | ServiceAccounts `daftar-api` and `kapra-deployer` in `kapra` | yes: no token for `daftar-api` |
 | `deployer-rbac.yaml` | chapter 9.2's Role `deployer` and RoleBinding `deployer` | yes: one fault in two rules |
 | `prediction.json` | your three guesses for the fixed files | yes, then commit before the run |
-| `run.mjs` | asks seven `can-i` questions, reads the api's ServiceAccount, counts wide bindings, compares your guesses | no |
+| `run.mjs` | asks seven `can-i` questions, reads the api's ServiceAccount, counts wide bindings (it ignores the ones Kubernetes ships, named `system:...`), compares your guesses | no |
 | `test.mjs` | checks your files and the facts | no |
 
 ## Before you start
@@ -57,6 +57,8 @@ Do the setup at the top of the chapter once for the whole challenge: `node toolk
 | 25 | `node challenges/challenge-8-security/part-1-rbac-with-can-i/run.mjs --record` | one `can-i ... goal ...` line per question, then `facts written: c8.p1` |
 | 26 | `node toolkit/facts.js c8.p1` | your ten facts |
 | 27 | `node --test challenges/challenge-8-security/part-1-rbac-with-can-i/test.mjs` | passes |
+
+The wide-binding count skips every ClusterRoleBinding whose name starts with `system:`. Kubernetes creates those itself and manages them (the RBAC documentation says the `system:` prefix marks resources managed directly by the control plane). A kind cluster on Kubernetes 1.37 has two that name the group `system:serviceaccounts`: `system:cluster-trust-bundle-discovery` and `system:service-account-issuer-discovery`. Do not delete them.
 
 `run.mjs` stops with `write true or false for each guess in prediction.json and commit it first` if a guess is missing or not committed. A binding's `roleRef` cannot be changed: if `kubectl apply` refuses the RoleBinding, run `kubectl --context kind-kc-c8 delete rolebinding deployer -n kapra` and apply again.
 

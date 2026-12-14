@@ -52,7 +52,7 @@ Every command runs against `kc-c12`, context `kind-kc-c12`, and every script cal
 | 12 | `kubectl exec -n kube-system etcd-kc-c12-control-plane -- etcdctl version` | Proves the client is in the etcd image. |
 | 13 | `kubectl exec -n kube-system etcd-kc-c12-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/configmaps/c12 --prefix --keys-only` | Your key and `kube-root-ca.crt`. |
 | 14 | `kubectl exec -n kube-system etcd-kc-c12-control-plane -- etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/configmaps/c12/kapra-settings --print-value-only` | Starts with `k8s`. Lines 5 to 7. |
-| 15 | `node $P1/run.mjs` | The summary; writes the facts and `results.md`. |
+| 15 | `node $P1/run.mjs` | The summary; writes the facts and `results.md`. If it says the mirror Pod did not come back, wait a minute and run it again: a mirror Pod deleted twice in a short time can stay `Terminating` for a while. |
 | 16 | `node toolkit/facts.js c12.p1` | |
 | 17 | `node --test $P1/test.mjs` | Passes. |
 | 18 | `git add $P1/findings.md $P1/results.md facts.json` | |
@@ -77,6 +77,7 @@ Every command runs against `kc-c12`, context `kind-kc-c12`, and every script cal
 |---|---|
 | `context guard: stopped` | `kubectl config use-context kind-kc-c12`. |
 | `dockerExec: refusing container` | The script only uses `kc-c12-control-plane`; check `kind get clusters`. |
+| `mirror Pod recreated: no` | The script waits up to 120 s. Wait a minute, check with `kubectl get pod kube-scheduler-kc-c12-control-plane -n kube-system` that the Pod is back, and run `node $P1/run.mjs` again. |
 | `etcdctl version` says `executable file not found` | This etcd image has no etcdctl. Run `node $P1/run.mjs` to record it, note it in `findings.md` and tell your mentor. |
 | `context deadline exceeded` or a certificate error from etcdctl | A flag is missing or mistyped; copy the whole line again. |
 | `apply settings.yaml first` | `kubectl --context kind-kc-c12 apply -f $P1/settings.yaml`, then the script again. |

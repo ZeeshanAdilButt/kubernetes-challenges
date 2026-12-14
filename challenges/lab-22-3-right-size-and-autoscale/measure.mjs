@@ -93,4 +93,4 @@ writeFacts({
   [`l${LAB}.measure_samples`]: samples,
   [`l${LAB}.measure_rate_per_s`]: RATE,
 });
-console.log("facts written: node toolkit/facts.js l22.3.measured");
+console.log("facts written: node toolkit/facts.js l22.3");

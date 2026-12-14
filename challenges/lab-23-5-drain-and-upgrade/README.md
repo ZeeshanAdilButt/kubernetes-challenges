@@ -40,7 +40,7 @@ kubectl rollout status deployment/daftar-api -n kapra
 node --test $L/test.mjs
 ```
 
-Fix `app/deployment.yaml` and write `app/pdb.yaml`. Every command below that changes the cluster carries `--context kind-kc-c23`. The scripts call the context guard themselves, and the flag protects the commands you type. The drain needs two terminals. In terminal 2, apply the fixed files and look at the budgets:
+`kubectl apply -f $L/app/` reads the files in name order. The Namespace file is named `00-namespace.yaml` so that it comes first: the Deployment then finds the `kapra` namespace on a new cluster. Fix `app/deployment.yaml` and write `app/pdb.yaml`. Every command below that changes the cluster carries `--context kind-kc-c23`. The scripts call the context guard themselves, and the flag protects the commands you type. The drain needs two terminals. In terminal 2, apply the fixed files and look at the budgets:
 
 ```bash
 kubectl --context kind-kc-c23 apply -f $L/app/
@@ -105,6 +105,7 @@ The test reads `kind get clusters` once, so run it before you delete `kc-c23b`. 
 
 | You see | Do this |
 |---|---|
+| `namespaces "kapra" not found` when you apply `app/` | The Namespace file was applied after the Deployment. Keep the name `00-namespace.yaml` (it sorts first), or run the same `apply` once more. |
 | A script says `context guard: stopped` | Run `kubectl config use-context kind-kc-c23`. The move scripts name both clusters with `--context` themselves. |
 | `drain.mjs` waits for a load balancer address | Start cloud-provider-kind in a second terminal, with `sudo` or as administrator, and leave it open. |
 | The drain prints `Cannot evict pod` again and again | Run `kubectl get pdb -n kapra`. A budget with 0 allowed holds it. Fix the app as the task says, then drain again. |

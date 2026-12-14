@@ -35,7 +35,7 @@ This part pulls one new image inside the cluster, `registry.k8s.io/metrics-serve
 | 9 | `kubectl top pods` | a CPU and memory line for the api (give it a minute) |
 | 10 | `kubectl describe hpa daftar-api` | `FailedGetResourceMetric`: `failed to get cpu utilization: missing request for cpu in container daftar-api ...` |
 | 11 | edit `deployment.yaml` | give the container a CPU request and a CPU limit, with the shape of chapter 7.2; keep the memory values; do not change `hpa.yaml`. Stuck? Open the hint in chapter 7.7 part 3 |
-| 12 | `kubectl --context kind-kc-c6 apply -f challenges/challenge-6-resources/part-3-autoscaler-under-load/deployment.yaml` | `deployment.apps/daftar-api configured` |
+| 12 | `kubectl --context kind-kc-c6 apply -f challenges/challenge-6-resources/part-3-autoscaler-under-load/deployment.yaml`, then `kubectl rollout status deployment/daftar-api`, then repeat `kubectl top pods` until it shows a CPU number for the new Pod (about a minute) | `deployment.apps/daftar-api configured`, then a CPU and memory line for the new Pod |
 | 13 | second terminal: `kubectl get hpa daftar-api --watch` | one line each time the HPA changes |
 | 14 | `node challenges/challenge-6-resources/part-3-autoscaler-under-load/run.mjs --record` | one sample line every 5 s for about 3 minutes of load and up to 7 minutes after |
 | 15 | `node toolkit/facts.js c6.p3` | your `c6.p3` facts |

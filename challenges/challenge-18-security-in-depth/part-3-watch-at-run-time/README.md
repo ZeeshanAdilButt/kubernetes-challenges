@@ -56,4 +56,4 @@ Nothing for seccomp and AppArmor (`daftar-api:1.0.0` is already loaded). The opt
 > - **Linux:** your own kernel. The Falco probe loads into it: run `helm --kube-context kind-kc-c18 uninstall falco --namespace falco` if a script stopped before it could.
 > - **Codespaces:** the codespace's machine.
 >
-> That is why your AppArmor and Falco results may differ from a classmate's, and both outcomes are accepted. Helm v4.3.2 is needed for the Falco step.
+> That is why your AppArmor and Falco results may differ from a classmate's, and both outcomes are accepted. A reference run on a GitHub Actions runner showed `Y` in step 11 and still a refusal by the kubelet: `Cannot enforce AppArmor: AppArmor is not enabled on the host`. So read `not-admitted` as "AppArmor was not enforced here", not as proof that the host kernel has no AppArmor. Helm v4.3.2 is needed for the Falco step.

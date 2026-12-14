@@ -95,7 +95,8 @@ node toolkit/cluster.mjs delete kc-c24
 | `context guard: stopped` from a script | Run `kubectl config use-context kind-kc-c24`, then the script again. |
 | The Application shows `Unknown` and a repository error | Check `repoURL` against `git remote get-url origin`. A private repository needs the token Secret from challenge 20. |
 | Argo CD still shows an old revision | Either the commit is not pushed, or the poll has not run. Push, then annotate with `refresh=normal`. |
-| The sync failed once and never tries again | Argo CD does not retry the same failed commit. Push the fix as a new commit. |
+| The sync failed once and never tries again | Argo CD retries the failed operation a few times and then waits. Push the fix as a new commit. If the Application then stays `OutOfSync`, read the next row. |
+| You pushed the fix, and the Application stays `OutOfSync` for minutes | Argo CD keeps retrying the failed operation (`Retrying operation. Attempt #5` in `kubectl describe application`), and that retry can hold the new commit back. In the reference run the Application stayed `OutOfSync` for more than 10 minutes after the fix and moved on at once after one more small commit and a refresh. Push the fix, refresh (`kubectl annotate application kapra-shop -n argocd argocd.argoproj.io/refresh=normal --overwrite`), wait about 5 minutes, and if it still shows `OutOfSync`, push one more small commit (for example a line in `findings.md`) and refresh again. Nothing is wrong in your files. |
 | Argo CD's Pods are refused after the policy | The policy has no `namespaceSelector`, so it reaches `argocd` too. Scope it to `kapra-shop`. |
 | `daftar-db` stays the old Secret after you seal | The plain Secret was not pruned first. Check that `db-secret.yaml` left Git and the sync ran. |
 | `fill in every ____ in findings.md` | Replace every blank with a sentence in your own words, then run the test again. |

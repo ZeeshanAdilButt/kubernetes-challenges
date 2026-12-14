@@ -63,7 +63,7 @@ You may add keys. The chart renders every contract object except the Namespace a
 
 ## What run.mjs and ci-local.mjs do
 
-`run.mjs` checks that `kapra` is deployed, starts the load through `kapra-gateway` (4 workers, one `GET /` every 200 ms each, about 20 a second, a new connection per request, 3 s timeout; refused, reset, timed out or 5xx counts as failed), waits up to 10 minutes for both Pod templates to change and both rollouts to complete, keeps the load 5 s more, then runs `helm test` and checks every web and api container runs by digest. `ci-local.mjs` runs the cluster-free steps of the workflow (lint and render with both values files) and checks `kapra.yml` as text: `pull_request` and `push` to `main`, every `uses:` pinned to a 40-character SHA, a kind cluster, both images built and loaded, `helm lint`, the Gateway API CRDs installed and waited for before the chart, an install with `--wait`, `helm test`, no `:latest`.
+`run.mjs` checks that `kapra` is deployed, starts the load through `kapra-gateway` (4 workers, one `GET /` every 200 ms each, about 20 a second, a new connection per request, 3 s timeout; refused, reset, timed out or 5xx counts as failed), waits up to 10 minutes for both Pod templates to change and both rollouts to complete, keeps the load 5 s more, waits until Helm marks the new revision `deployed` (up to 120 s), then runs `helm test` and checks every web and api container runs by digest. `ci-local.mjs` runs the cluster-free steps of the workflow (lint and render with both values files) and checks `kapra.yml` as text: `pull_request` and `push` to `main`, every `uses:` pinned to a 40-character SHA, a kind cluster, both images built and loaded, `helm lint`, the Gateway API CRDs installed and waited for before the chart, an install with `--wait`, `helm test`, no `:latest`.
 
 ```text
 context guard: ok (kind-kc-c14)
@@ -89,5 +89,6 @@ Static, no Helm: `Chart.yaml` and the values contract, the templates (a hook Job
 | `helm upgrade` says a field of the Job is immutable | Trap 2. |
 | An object already exists and is not part of the release | A part 1 object is still there: delete the namespace and start at step 8. |
 | `helm upgrade` returns at once, Pods not ready | `--wait` is missing (trap 3). |
+| `helm history kapra -n kapra` shows the last revision as `pending-upgrade` | Helm saved a stale copy of the release. Do not run `helm test` while `helm upgrade` is still running. Wait for `helm upgrade` to return, then check `helm history` again. If it still says `pending-upgrade`, delete that revision's Secret (`kubectl -n kapra delete secret sh.helm.release.v1.kapra.v<N>`), then run the same `helm upgrade` again. |
 | `helm test` fails | `kubectl logs -n kapra <test Pod>`; most often a network allow is missing for it. |
 | `c14.p2.failed_requests` is not 0 | Look at when the failures came, then at web's and the api's readiness and preStop (challenge 5). |

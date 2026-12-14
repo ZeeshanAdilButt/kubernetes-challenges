@@ -1,6 +1,6 @@
 apiVersion: v2
 name: kapra
-description: Kapra, the shop: daftar-web, daftar-api and Postgres
+description: "Kapra, the shop: daftar-web, daftar-api and Postgres"
 type: application
 version: 0.1.0
 appVersion: "1.0.0"

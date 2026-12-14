@@ -30,7 +30,7 @@ Every command runs against `kc-c12`, context `kind-kc-c12`, and every script cal
 | 6 | `kubectl --context kind-kc-c12 apply -f $P2/web.yaml -v=6` | A `GET` with `404 Not Found`, then a `POST` with `201 Created`. |
 | 7 | `kubectl --context kind-kc-c12 apply -f $P2/web.yaml -v=6` | Only a `GET` with `200 OK`, and `unchanged`. |
 | 8 | `kubectl --context kind-kc-c12 apply -f $P2/web.yaml --as=system:serviceaccount:c12:default` | `Forbidden`: authorization refused it. |
-| 9 | `kubectl get events -n c12 --sort-by=.metadata.creationTimestamp` | `ScalingReplicaSet`, `SuccessfulCreate`, `Scheduled`, `Pulled`, `Created`, `Started`. |
+| 9 | `kubectl get events -n c12 --sort-by=.metadata.creationTimestamp` | `ScalingReplicaSet`, `SuccessfulCreate`, `Scheduled`, `Pulled`, `Created`, `Started`. Events from the same second can be listed in any order, because the timestamp has no finer part. The causal order is the one in this list. `run.mjs` breaks the tie with the resource version. |
 | 10 | `kubectl describe pod -n c12 -l app=web` | |
 | 11 | `kubectl get pod -n c12 -l app=web -o yaml` | `serviceAccountName: default`, a `kube-api-access-` volume, two tolerations of 300 s, a memory limit of `128Mi`. |
 | 12 | Terminal A: `kubectl get configmaps -n c12 --watch --output-watch-events -o custom-columns=EVENT:.type,NAME:.object.metadata.name,RV:.object.metadata.resourceVersion` | The existing ConfigMaps as `ADDED`, then one line per change. |

@@ -44,7 +44,7 @@ This part pulls `postgres:18.6-alpine` into the node if challenge 7 has not left
 | 11 | `kubectl --context kind-kc-c8 rollout restart deployment/daftar-api -n kapra` | `restarted` |
 | 12 | `kubectl rollout status deployment/daftar-api -n kapra --timeout=60s` | gives up after 60 s |
 | 13 | `kubectl get pods -n kapra` | still only the old Pod |
-| 14 | `kubectl describe replicaset -n kapra -l app=daftar-api` | the newest ReplicaSet's events hold the refusal with the four checks |
+| 14 | `kubectl describe replicaset -n kapra -l app=daftar-api` | the newest ReplicaSet shows `0 current / 1 desired` and a condition `ReplicaFailure` with reason `FailedCreate` (the reference run did not print the refusal text here; step 20 shows it) |
 | 15 | edit `api.yaml`: make the api pass the four checks from step 14, run as user 10001 and keep a read-only root filesystem, with a writable `emptyDir` named `tmp` at `/tmp` | |
 | 16 | `kubectl --context kind-kc-c8 apply -f challenges/challenge-8-security/part-2-the-restricted-namespace/api.yaml` | no warning |
 | 17 | `kubectl rollout status deployment/daftar-api -n kapra` | `successfully rolled out` |

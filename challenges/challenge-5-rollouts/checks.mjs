@@ -51,10 +51,10 @@ export function preStopSeconds(c) {
 /** Asserts the preStop and grace period of part 3. */
 export function assertPreStopAndGrace(c, pod) {
   const s = preStopSeconds(c);
-  assert.ok(s !== null, "no lifecycle.preStop on the container: add preStop sleep seconds: 5, so the old Pod waits before SIGTERM");
+  assert.ok(s !== null, "no lifecycle.preStop on the container: add a preStop sleep, for example seconds: 8, so the old Pod waits before SIGTERM");
   assert.ok(Number.isInteger(s) && s >= 3, `the preStop sleep is ${s} s: use a whole number of 3 seconds or more`);
   const g = pod.terminationGracePeriodSeconds;
-  assert.ok(g !== undefined && g !== null, "terminationGracePeriodSeconds is not written: set it under the Pod spec, for example 15");
+  assert.ok(g !== undefined && g !== null, "terminationGracePeriodSeconds is not written: set it under the Pod spec, for example 20");
   assert.ok(Number.isInteger(g) && g > s + 1, `terminationGracePeriodSeconds is ${g}: it must be greater than the preStop sleep (${s} s) plus 1 s for the drain`);
 }
 

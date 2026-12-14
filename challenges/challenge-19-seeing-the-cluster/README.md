@@ -47,7 +47,7 @@ Shared tools: `tools/setup.mjs` (above) and `tools/promql.mjs peak|cpu|request`,
 |---|---|
 | Docker Desktop | Open `http://localhost:8080` (Headlamp) and `http://localhost:3000` (Grafana) as usual. `docker stats` measures the node container inside Docker Desktop's virtual machine. |
 | WSL2 Docker Engine | A Windows browser reaches WSL2's `localhost` in most setups; if not, add `--address 0.0.0.0` to the port-forward and use the WSL2 address. In PowerShell, read the Grafana password with `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((kubectl -n monitoring get secret kps-grafana -o jsonpath='{.data.admin-password}')))`. |
-| Codespace | Open forwarded ports from the Ports tab. A 2-core Codespace is a tight fit: the two api copies already ask for 1 CPU between them, so take the light path of part 3 unless your measured figures say otherwise. |
+| Codespace | Open forwarded ports from the Ports tab. A 2-core Codespace is too small for the full lab. The lab needs 3 or more CPUs for `tools/setup.mjs` to finish cleanly, and 4 CPUs for the full path of part 3 (the Prometheus stack). On 2 CPUs the second `daftar-api` copy stays Pending, because the two copies ask for 1 CPU between them and the node has little left. That is not a mistake of yours. `tools/setup.mjs` still ends well (one ready copy is enough), and you take the light path of part 3. |
 
 `docker exec kc-c19-control-plane ...` works on every path, because the node is a container on the same Docker.
 

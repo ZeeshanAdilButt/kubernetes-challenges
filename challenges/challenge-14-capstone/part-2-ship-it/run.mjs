@@ -5,8 +5,9 @@
 // It checks the release kapra is deployed, starts the load through kapra-gateway (4 workers,
 // one GET / every 200 ms each, about 20 requests a second), and waits for you to release the
 // new version from a second terminal. It watches both Deployments until their templates have
-// changed and both rollouts are complete, keeps the load 5 s more, then runs helm test and
-// checks that every web and api container runs by digest.
+// changed and both rollouts are complete, keeps the load 5 s more, waits until helm marks the
+// new revision deployed, then runs helm test and checks that every web and api container runs
+// by digest.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -81,6 +82,20 @@ say(`versions seen: ${Object.entries(counts.versions).map(([v, n]) => `${v} ${n}
 say(`rollout took ${rollout} s`);
 
 // 4. The chart test, and the images by digest.
+// helm upgrade --wait marks the release deployed a few seconds after the rollout looks complete.
+// Running helm test before that can leave the release stuck in pending-upgrade, so wait for it.
+const startRevision = JSON.parse(st.stdout).version;
+try {
+  await waitFor(() => {
+    const s = helmRun(["status", "kapra", "-n", NS, "-o", "json"]);
+    if (s.code !== 0) return false;
+    const j = JSON.parse(s.stdout);
+    return j.info?.status === "deployed" && j.version > startRevision;
+  }, 120000, { intervalMs: 2000, showError: false, message: "helm did not mark the new revision deployed within 120 s" });
+} catch (err) {
+  console.error(`${err.message}: wait for your helm upgrade command to return, then run this script's helm test line yourself (helm test kapra -n kapra)`);
+  process.exit(1);
+}
 const test = helmRun(["test", "kapra", "-n", NS]);
 const pods = (await getJson(["get", "pods"])).items.filter((p) => ["daftar-web", "daftar-api"].includes(p.metadata.labels?.app) && !p.metadata.deletionTimestamp);
 const images = pods.flatMap((p) => p.spec.containers.map((c) => c.image));

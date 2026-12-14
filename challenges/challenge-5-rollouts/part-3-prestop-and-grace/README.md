@@ -31,7 +31,7 @@ Add these two fields (the file is the fixed file of part 2):
                 seconds: <your sleep>
 ```
 
-If `c5.p3.failed_requests` is not 0, raise the sleep and the grace period together, run again, and write down which value got you to zero. An `exec` hook that runs `sleep` is accepted too, with the same seconds check.
+If `c5.p3.failed_requests` is not 0, raise the sleep and the grace period together, run again, and write down which value got you to zero. A sleep of 5 s with a grace period of 15 s is only a starting point. On the reference machine (a shared 4-core runner) it gave 5, 3 and 5 failed requests, and a sleep of 8 s with a grace period of 20 s gave 0, 0 and 0. A slower machine may need even more. Keep the grace period greater than the sleep plus 1 s. An `exec` hook that runs `sleep` is accepted too, with the same seconds check.
 
 The run also watches the old Pods and records how long each one took from Terminating to gone, as the median `c5.p3.old_pod_stop_s`; expect a little over your sleep: the sleep, then the drain. Facts: the names of part 1 with `p3`, `c5.p3.restarts_count` and `c5.p3.old_pod_stop_s`.
 
@@ -40,4 +40,4 @@ The run also watches the old Pods and records how long each one took from Termin
 - **files**: `lifecycle.preStop.sleep.seconds` is a whole number of 3 or more; `terminationGracePeriodSeconds` is written and greater than the sleep plus 1 second; the readiness probe of part 2 is still there.
 - **facts**: `c5.p3.failed_requests` is 0 (median of three trials; on failure: `c5.p3.failed_requests is <n>, the goal is 0. Raise the preStop sleep and the grace period, then run again.`) and `c5.p3.restarts_count` is 0.
 
-If old Pods stay Terminating for the whole 15 seconds and end with exit code 137, the drain did not fit: check that the container command starts with `exec`, so node gets SIGTERM. Docker Desktop, WSL2 and Codespace differ as in part 1; on a slow machine the node proxies update later, so a longer sleep may be needed.
+If old Pods stay Terminating for the whole grace period and end with exit code 137, the drain did not fit: check that the container command starts with `exec`, so node gets SIGTERM. Docker Desktop, WSL2 and Codespace differ as in part 1; on a slow machine the node proxies update later, so a longer sleep may be needed.

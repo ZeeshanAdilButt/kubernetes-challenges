@@ -165,14 +165,14 @@ export async function webStatus({ timeoutMs = 60000 } = {}) {
 }
 
 /**
- * A throwaway Pod in kapra (busybox) calls http://daftar-api/ and looks up postgres.kapra-data,
+ * A throwaway Pod in kapra (busybox) calls http://daftar-api/ and looks up the full name of the database Service,
  * then is deleted. Returns { wgetOk, nslookupExit, logs }.
  */
 export async function probeInside() {
   const name = `l21-4-probe-${Date.now().toString(36)}`;
   const script = [
     "if wget -q -O - -T 3 http://daftar-api/ >/dev/null 2>&1; then echo wget=ok; else echo wget=failed; fi",
-    "nslookup postgres.kapra-data",
+    "nslookup postgres.kapra-data.svc.cluster.local",
     "echo nslookup_exit=$?",
   ].join("; ");
   kubectl(["run", name, "-n", NS, "--restart=Never", `--image=${PROBE_IMAGE}`, "--labels", PROBE_LABEL, "--command", "--", "sh", "-c", script]);

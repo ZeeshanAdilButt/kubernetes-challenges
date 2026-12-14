@@ -20,7 +20,7 @@ About 35 minutes. A teammate left `dependency-draft.yaml` with two faults: the r
 | 8 | Remove `/postgres` from the repository. | |
 | 9 | `helm dependency update challenges/challenge-13-helm-in-depth/charts/daftar-api --plain-http` | `Saving 1 charts`, a `Chart.lock`, and `charts/postgres-0.1.0.tgz`. |
 | 10 | `node --test challenges/challenge-13-helm-in-depth/part-2-a-dependency-and-an-oci-registry/test.mjs` | Names the missing condition, and the facts. |
-| 11 | `helm template daftar-api challenges/challenge-13-helm-in-depth/charts/daftar-api -n daftar -f challenges/challenge-13-helm-in-depth/values/prod.yaml` | A StatefulSet, although prod sets `postgres.enabled: false`. Add `condition: postgres.enabled` and render again. |
+| 11 | `helm template daftar-api challenges/challenge-13-helm-in-depth/charts/daftar-api -n daftar -f challenges/challenge-13-helm-in-depth/values/prod.yaml` | A StatefulSet, although prod sets `postgres.enabled: false`. Add `condition: postgres.enabled` and render again. Then run step 9 again: the lock records the dependency list, and you changed it. |
 | 12 | `node challenges/challenge-13-helm-in-depth/part-2-a-dependency-and-an-oci-registry/run.mjs` | Pushes 0.1.0 and 0.1.1, builds from the lock, pushes daftar-api 0.2.0, installs by version, by digest, and by an unknown digest. |
 | 13 | `node toolkit/facts.js c13.p2` | |
 | 14 | `helm history daftar-api -n daftar` | |
@@ -39,5 +39,6 @@ Commit `Chart.yaml`, `Chart.lock`, `results.md` and `facts.json`; the archives s
 |---|---|
 | `registry not running` | `node challenges/challenge-13-helm-in-depth/tools/registry.mjs`. If port 5001 is taken, stop what uses it. |
 | An HTTPS or TLS error from `helm push` or `dependency update` | Add `--plain-http`: the local registry has no certificate. |
+| `the lock file (Chart.lock) is out of sync with the dependencies file (Chart.yaml)` | You changed the dependencies after the lock was written, for example by adding the condition. Run `helm dependency update challenges/challenge-13-helm-in-depth/charts/daftar-api --plain-http`, then `run.mjs` again. |
 | `found in Chart.yaml, but missing in charts/ directory: postgres` | `helm dependency build challenges/challenge-13-helm-in-depth/charts/daftar-api --plain-http`. |
 | `the repository must not hold the chart name: Helm adds postgres itself` | Use `oci://localhost:5001/charts`. |

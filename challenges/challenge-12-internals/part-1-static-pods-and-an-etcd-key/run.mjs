@@ -74,7 +74,7 @@ try {
     const r = kubectlRun(["get", "pod", SCHED, "-n", "kube-system", "-o", "json"]);
     if (r.code !== 0) return false;
     return JSON.parse(r.stdout).metadata.uid !== oldUid;
-  }, 60000, { intervalMs: 1000 });
+  }, 120000, { intervalMs: 1000 });
 } catch {
   recreated = false;
 }

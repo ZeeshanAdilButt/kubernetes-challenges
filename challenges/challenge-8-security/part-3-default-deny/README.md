@@ -69,7 +69,7 @@ It prints `probe <namespace>/<app-label> -> <target>`, one line per try, and a l
 
 ## The facts
 
-`c8.p3.kube_dns_pods` (1 or more), `c8.p3.policies_kapra` (5 or more), `c8.p3.policies_match_file` (true), `c8.p3.intruder_dns`, `c8.p3.api_to_postgres`, `c8.p3.web_to_api` (`allowed`), `c8.p3.web_items_status` (200), `c8.p3.web_to_postgres`, `c8.p3.intruder_to_api`, `c8.p3.intruder_to_postgres`, `c8.p3.outsider_to_postgres` (`blocked`), `c8.p3.blocked_error` (the text of a blocked try: the documentation does not say whether kind's policy engine drops or refuses, so your run is the evidence) and `c8.p3.api_ready_after_deny` (true).
+`c8.p3.kube_dns_pods` (1 or more), `c8.p3.policies_kapra` (5 or more), `c8.p3.policies_match_file` (true), `c8.p3.intruder_dns`, `c8.p3.api_to_postgres`, `c8.p3.web_to_api` (`allowed`), `c8.p3.web_items_status` (200), `c8.p3.web_to_postgres`, `c8.p3.intruder_to_api`, `c8.p3.intruder_to_postgres`, `c8.p3.outsider_to_postgres` (`blocked`), `c8.p3.blocked_error` (the text of a blocked try: in the reference run it was `no answer in 3 s`, so kind's policy engine dropped the packets and did not refuse them) and `c8.p3.api_ready_after_deny` (true).
 
 ## Docker Desktop, WSL2 and Codespaces
 

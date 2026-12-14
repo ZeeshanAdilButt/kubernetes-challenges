@@ -74,6 +74,7 @@ To check only your files, with no cluster: `KC_STATIC_ONLY=1 node --test challen
 | `wget` from the probe Pod times out on `http://daftar-api:8080/` | That is the Pod port. Callers use the Service port, 80. |
 | It works now, and it broke after a redeploy | The selector held a version. Keep only `app: daftar-api` in it. |
 | `nslookup postgres` from `kapra` says NXDOMAIN | The short name is looked up in `kapra`. Use `postgres.kapra-data`. |
+| `nslookup postgres.kapra-data` says NXDOMAIN, and the Service exists | The `nslookup` in busybox does not try the search domains for a name that has a dot. Ask for the full name, `postgres.kapra-data.svc.cluster.local`. The test does the same. `wget` and your api use the C library, which does try the search domains, so `postgres.kapra-data` still works in `DB_URL`. |
 | The test says an evidence entry has no command | Write the kubectl command whose output showed the cause, not only the fix. |
 | `kubectl run -it` fails on Git Bash for Windows | Run it from PowerShell, or drop `-t` and keep `-i`. |
 

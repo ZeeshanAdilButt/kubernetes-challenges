@@ -11,3 +11,4 @@ helm-dependency-extra-args:
 helm-extra-args: --timeout 300s
 namespace: daftar-ct
 release-name: daftar-ct
+release-label: app.kubernetes.io/instance

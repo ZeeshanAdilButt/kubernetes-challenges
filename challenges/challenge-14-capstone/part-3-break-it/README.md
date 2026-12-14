@@ -26,12 +26,14 @@ About 3 hours. Never use `--disable-eviction` on a drain: it bypasses the budget
 | 8 | `kubectl get pods -n kapra -o wide` | |
 | 9 | `docker start <the node>` | When the script says so. |
 | 10 | `node toolkit/facts.js c14.p3.node` | Compare `last_failure_s` with `notready_s`. |
+| 10b | `kubectl --context kind-kc-c14 rollout restart deployment/daftar-web deployment/daftar-api -n kapra` | Kubernetes never moves a Pod that already runs. After drill 1, every web and api copy sits on the Postgres node. A restart makes new Pods, and the scheduler places them again. Drills 2 and 3 need a copy on the other worker. |
+| 10c | `kubectl --context kind-kc-c14 rollout status deployment/daftar-web -n kapra`, the same for `deployment/daftar-api`, then `kubectl get pods -n kapra -o wide` | Both rollouts finish. Web and api copies run on the worker without Postgres (they may run on both workers). |
 | 11 | Terminal A: `node challenges/challenge-14-capstone/part-3-break-it/run.mjs release` | `ready: release bad-release.yaml now from a second terminal` |
-| 12 | Terminal B: `helm --kube-context kind-kc-c14 upgrade kapra challenges/challenge-14-capstone/kapra/chart -n kapra -f challenges/challenge-14-capstone/kapra/values/kc-c14.yaml -f challenges/challenge-14-capstone/part-3-break-it/bad-release.yaml --wait --timeout 3m` | |
+| 12 | Terminal B: `helm --kube-context kind-kc-c14 upgrade kapra challenges/challenge-14-capstone/kapra/chart -n kapra -f challenges/challenge-14-capstone/kapra/values/kc-c14.yaml -f challenges/challenge-14-capstone/part-3-break-it/bad-release.yaml --wait --timeout 60s` | Expected to FAIL after 60 s. The new api Pods become ready, but the post-upgrade migration Job cannot reach `postgres-primary`, so it never completes, and Helm waits for a hook Job to finish. Helm marks revision 3 `failed`. The shop is already returning errors. |
 | 13 | `helm test kapra -n kapra` | |
 | 14 | `kubectl logs -n kapra deployment/daftar-api --tail=5` | |
 | 15 | `helm history kapra -n kapra` | |
-| 16 | `helm --kube-context kind-kc-c14 rollback kapra -n kapra --wait` | Goal: complete within 120 s of the first failure. |
+| 16 | `helm --kube-context kind-kc-c14 rollback kapra -n kapra --wait` | Goal: complete within 120 s of the first failure. Start it as soon as the upgrade fails. Without `--timeout 60s` the upgrade waits 3 minutes, and the goal is missed. |
 | 17 | `node toolkit/facts.js c14.p3.release` | |
 | 18 | Terminal A: `node challenges/challenge-14-capstone/part-3-break-it/run.mjs drain` | It names the worker without Postgres. |
 | 19 | Terminal B: `kubectl --context kind-kc-c14 drain <the node it names> --ignore-daemonsets` | |
@@ -76,5 +78,6 @@ Static: three whole numbers in `prediction.json`; `RUNBOOK.md` keeps its four he
 | The script refuses the node you want to stop | It never stops the control plane or the Postgres node: use the node it prints. |
 | The node does not come back after `docker start` | Wait a minute; if it stays `NotReady`, `docker start` again and check Docker's memory. |
 | `helm rollback` says there is no previous release | Read `helm history kapra -n kapra` and roll back to the last good revision by number. |
+| Drill 2 or 3 says `no worker other than the Postgres node ... holds a ready web or api Pod` | Drill 1 left every copy on the Postgres node. Do steps 10b and 10c, then run the drill again. |
 | The drain keeps retrying the same Pod | `kubectl get pdb -n kapra` and the Pending Pod's event (trap 2). |
 | The test says an entry does not hold your number | Copy the drill's `failed_requests` from `node toolkit/facts.js c14.p3` into that entry. |

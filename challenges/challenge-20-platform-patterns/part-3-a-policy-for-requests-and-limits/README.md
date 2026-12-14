@@ -37,7 +37,7 @@ Run from the root of your repository on `kc-c20`, after part 2.
 | 16 | `git commit -m "Challenge 20 part 3: add the debug Deployment"` | |
 | 17 | `git push` | |
 | 18 | `kubectl --context kind-kc-c20 annotate application daftar-dev -n argocd argocd.argoproj.io/refresh=normal --overwrite` | |
-| 19 | `kubectl get application daftar-dev -n argocd -o jsonpath='{.status.operationState.phase}{"\n"}{.status.operationState.message}{"\n"}'` | `Failed`, and a message with Kyverno's refusal |
+| 19 | `kubectl get application daftar-dev -n argocd -o jsonpath='{.status.operationState.phase}{"\n"}{.status.operationState.message}{"\n"}'` | `Running` while Argo CD retries (or `Failed` once it gives up), and a message with Kyverno's refusal |
 | 20 | add requests `cpu: 50m, memory: 64Mi` and limits `cpu: 200m, memory: 128Mi` to the container in `gitops/overlays/dev/debug.yaml` | the sizes the base uses |
 | 21 | `git add challenges/challenge-20-platform-patterns/gitops/overlays/dev/debug.yaml` | |
 | 22 | `git commit -m "Challenge 20 part 3: the debug Deployment sets requests and limits"` | |

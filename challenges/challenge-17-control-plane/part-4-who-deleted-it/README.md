@@ -53,7 +53,7 @@ Each command is one line. `$P2` is the part 2 folder.
 | 22 | `git add challenges/challenge-17-control-plane/audit/audit-policy.yaml $P4/findings.md $P4/results.md facts.json` | |
 | 23 | `git commit -m "Challenge 17 part 4: who deleted it"` | |
 
-If step 14 prints nothing, check that the node shows your policy (step 9), restart the API server again and delete again: only later requests follow new rules. If the API server does not come back after step 10, run `docker exec kc-c17-control-plane sh -c "mv /etc/kubernetes/manifests-off/*.yaml /etc/kubernetes/manifests/"`.
+After step 10, wait about a minute before step 11. The controller manager restarts a little later than the API server, and the delete of the ReplicaSet by the garbage collector reaches the audit log after that. If step 14 prints nothing, check that the node shows your policy (step 9), restart the API server again and delete again: only later requests follow new rules. If the API server does not come back after step 10, run `docker exec kc-c17-control-plane sh -c "mv /etc/kubernetes/manifests-off/*.yaml /etc/kubernetes/manifests/"`.
 
 ## The facts
 

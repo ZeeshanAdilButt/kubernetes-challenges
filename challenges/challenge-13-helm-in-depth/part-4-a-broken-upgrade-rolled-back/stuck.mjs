@@ -14,9 +14,11 @@ import { CHART, VALUES } from "../lib.mjs";
 
 const context = guard(13);
 
-const pending = () => kubectlJson(["get", "secrets", "-n", "daftar", "-l", "owner=helm,name=daftar-api,status=pending-upgrade"]).items;
 const before = kubectlJson(["get", "secrets", "-n", "daftar", "-l", "owner=helm,name=daftar-api"]).items.map((s) => Number(s.metadata.labels?.version)).sort((a, b) => a - b).at(-1) ?? 0;
 console.log(`newest revision before: ${before}`);
+// Only revisions newer than `before` count: an old pending-upgrade revision from an earlier stuck run stays in the history.
+const pending = () => kubectlJson(["get", "secrets", "-n", "daftar", "-l", "owner=helm,name=daftar-api,status=pending-upgrade"]).items
+  .filter((s) => Number(s.metadata.labels?.version) > before);
 
 const child = spawn(process.env.KC_HELM || "helm", [
   "--kube-context", context,

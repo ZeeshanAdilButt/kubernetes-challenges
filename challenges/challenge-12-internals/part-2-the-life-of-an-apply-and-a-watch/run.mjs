@@ -60,7 +60,8 @@ await waitFor(() => {
   return ev.some((e) => e.involvedObject?.uid === pod.metadata.uid && e.reason === "Started");
 }, 30000).catch(() => false);
 const events = kubectlJson(["get", "events", "-n", "c12"]).items
-  .sort((a, b) => String(a.metadata.creationTimestamp).localeCompare(String(b.metadata.creationTimestamp)));
+  .sort((a, b) => String(a.metadata.creationTimestamp).localeCompare(String(b.metadata.creationTimestamp))
+    || Number(a.metadata.resourceVersion) - Number(b.metadata.resourceVersion));
 const uniq = (list) => list.filter((x, i) => list.indexOf(x) === i);
 const controllerReasons = uniq(events.filter((e) => controllerUids.has(e.involvedObject?.uid)).map((e) => e.reason));
 const podReasons = uniq(events.filter((e) => e.involvedObject?.uid === pod.metadata.uid).map((e) => e.reason));

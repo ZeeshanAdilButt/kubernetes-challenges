@@ -11,7 +11,7 @@ About 35 minutes. Your guess first: on a first install, would a `pre-install` mi
 - `templates/migrate-sql.yaml`: the ConfigMap `{{ .Release.Name }}-migrate-sql` with `migrate.sql`, which creates `products (sku, name, price)` with `IF NOT EXISTS` and adds three rows with `ON CONFLICT (sku) DO NOTHING` (challenge 7's table). Fault: its weight.
 - `templates/migrate-job.yaml`: the Job `{{ .Release.Name }}-migrate`, which waits for `pg_isready` and runs the SQL with `psql -v ON_ERROR_STOP=1`. Fault: its hook moment.
 - `templates/tests/test-items.yaml`: one comment line. You write the test.
-- `ct.yaml`: chart-testing's config (given). It turns off the checks that need other tools or accounts, passes `--plain-http` to the dependency build, and installs as `daftar-ct` in `daftar-ct`.
+- `ct.yaml`: chart-testing's config (given). It turns off the checks that need other tools or accounts, passes `--plain-http` to the dependency build, and installs as `daftar-ct` in `daftar-ct`. It also names the label ct uses to find the release's Pods (`release-label`): chart-testing v3.15.0 refuses a namespace without it.
 
 ## Steps
 

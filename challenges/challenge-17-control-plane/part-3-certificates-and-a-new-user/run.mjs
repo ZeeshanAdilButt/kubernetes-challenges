@@ -85,7 +85,8 @@ const csrRun = kubectlRun(["get", "csr", "amina", "-o", "json"]);
 if (csrRun.code !== 0) stop("apply and approve amina-csr.yaml first");
 const csr = JSON.parse(csrRun.stdout);
 const signer = csr.spec?.signerName ?? "";
-const conditions = (csr.status?.conditions ?? []).map((c) => c.type).join(",");
+// The API stores only Approved or Denied. kubectl adds "Issued" when status.certificate is set, so do the same here.
+const conditions = [...(csr.status?.conditions ?? []).map((c) => c.type), ...(csr.status?.certificate ? ["Issued"] : [])].join(",");
 let hours = null;
 if (csr.status?.certificate) hours = certInfo(Buffer.from(csr.status.certificate, "base64").toString("utf8")).hours;
 out.say(`csr amina:         ${signer}, usages ${(csr.spec?.usages ?? []).join(", ")}, ${conditions || "no condition"}, ${hours === null ? "no certificate" : `${hours} h`}`);

@@ -16,7 +16,7 @@ Run `tools/setup.mjs` first (see the challenge README).
 |---|---|---|
 | 1 | `node --test challenges/challenge-19-seeing-the-cluster/part-1-read-the-cluster-three-ways/test.mjs` | fails: empty answers, `cluster-admin` |
 | 2 | `kubectl get pods -n kapra --sort-by='.status.containerStatuses[0].restartCount'` | the `daftar-report` Pod sorts last |
-| 3 | `kubectl get pods -n kapra --field-selector=status.phase=Pending` | only the `daftar-batch` Pod |
+| 3 | `kubectl get pods -n kapra -l app=daftar-batch` | the `daftar-batch` Pod, Pending. Use this one for your answer. On a node with 2 CPUs a `daftar-api` Pod is Pending too, so name the Pod by its label |
 | 4 | `kubectl get pods -n kapra -o custom-columns='POD:.metadata.name,PHASE:.status.phase,RESTARTS:.status.containerStatuses[0].restartCount'` | names, phases, restarts |
 | 5 | `kubectl events -n kapra --types Warning` | the two reasons; write the four answers into `answers.json` |
 | 6 | `k9s --context kind-kc-c19 --readonly -n kapra` | `:pod`, `/daftar`, then `d`, `l`, `p` on `daftar-report`; leave with `:quit` |

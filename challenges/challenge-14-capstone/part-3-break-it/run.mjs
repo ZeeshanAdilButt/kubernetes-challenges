@@ -86,7 +86,7 @@ const workers = kubectlJson(["get", "nodes"]).items.map((n) => n.metadata.name).
 const appPods = kubectlJson(["get", "pods", "-n", NS]).items.filter((p) => ["daftar-web", "daftar-api"].includes(p.metadata.labels?.app) && isReady(p));
 const target = workers.find((w) => w !== pgNode && appPods.some((p) => p.spec.nodeName === w));
 if (!target || target.endsWith("-control-plane") || target === pgNode) {
-  console.error(`no worker other than the Postgres node (${pgNode}) holds a ready web or api Pod: this drill needs one`);
+  console.error(`no worker other than the Postgres node (${pgNode}) holds a ready web or api Pod: this drill needs one. Restart them so the spread rule uses both workers again: kubectl --context kind-kc-c14 rollout restart deployment/daftar-web deployment/daftar-api -n kapra, wait for both rollouts, then run this again`);
   process.exit(1);
 }
 
