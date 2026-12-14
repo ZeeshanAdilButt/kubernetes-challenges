@@ -7,7 +7,7 @@
 A Deployment keeps a number of identical Pods running from one Pod template. The starter `deployment.yaml` has two faults, each marked `# TODO`:
 
 - `replicas: 1`, where you want three copies;
-- `image: daftar-api:latest`. With `:latest` the pull policy becomes `Always`, so the kubelet tries a registry where `daftar-api` does not exist: `ErrImagePull`, then `ImagePullBackOff`. With the pinned tag `1.0.0` the policy is `IfNotPresent`, and the image you loaded with `kind load docker-image` is used.
+- `image: daftar-api:latest`. With `:latest` the pull policy becomes `Always`, so the kubelet tries a registry where `daftar-api` does not exist: `ErrImagePull`, then `ImagePullBackOff`. With the pinned tag `1.0.0` the policy is `IfNotPresent`, and the image you loaded with `kind load docker-image` is used. The policy is set once, when the object is created: a new tag in an existing Deployment keeps the stored `Always`, so step 6 deletes the Deployment first.
 
 `kc-c1` has three nodes from `toolkit/kind/three-node.yaml`: `kc-c1-control-plane`, `kc-c1-worker` and `kc-c1-worker2`, each pinned to the same node image. Part 2 uses the same cluster, so keep it.
 
@@ -32,7 +32,8 @@ node --test $P1/test.mjs
 | 3 | `kubectl get pods` | The Pod shows `ErrImagePull`, then `ImagePullBackOff`. |
 | 4 | `kubectl describe pods -l app=daftar-api \| tail -n 8` | The events say the kubelet failed to pull `daftar-api:latest`. |
 | 5 | Fix both `TODO` lines: `replicas: 3` and `image: daftar-api:1.0.0` | |
-| 6 | `kubectl --context kind-kc-c1 apply -f $P1/deployment.yaml` | `configured`: the object already existed. |
+| 6 | `kubectl --context kind-kc-c1 delete deployment daftar-api` | Removes the old object and its stored pull policy `Always`. |
+| 6b | `kubectl --context kind-kc-c1 apply -f $P1/deployment.yaml` | `created`, with the pull policy `IfNotPresent`. If a new Pod still says `Pulling image`, check `kubectl get deployment daftar-api -o yaml \| grep imagePullPolicy`. |
 | 7 | `kubectl get deployment daftar-api` | `READY 3/3` after a few seconds. |
 | 8 | `kubectl get pods -o wide` | The `NODE` column: write down how many Pods each node got. |
 | 9 | `node $P1/run.mjs` | Guard, rollout status, writes the `c1.p1` facts and prints Pod and node. |

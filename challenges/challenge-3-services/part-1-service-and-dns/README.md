@@ -47,6 +47,8 @@ kubectl --context kind-kc-c3 run dns-test --rm -it --restart=Never --image=busyb
 kubectl --context kind-kc-c3 run dns-test --rm -it --restart=Never --image=busybox:1.37.0 -- nslookup postgres.kapra.svc.cluster.local
 ```
 
+The throwaway Pod may end in `Error` even when the answer is right. busybox's `nslookup` tries every search domain, prints the answer for the one that exists and `NXDOMAIN` for the others, and exits 1 if any of them failed. Read the `Address:` line, not the exit status.
+
 `run.mjs` applies the five files again (no change if you already did), waits for both Deployments, counts the ready endpoints, deletes one api Pod three times and times how long the EndpointSlice takes to show 2 ready endpoints without the old address, repeats the three lookups from throwaway Pods it deletes, and calls `GET /items` through `kubectl port-forward service/daftar-api`. It prints:
 
 ```text

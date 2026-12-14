@@ -77,7 +77,9 @@ console.log(`endpoint update (median of 3): ${updateS} s`);
 const pgIp = kubectl(["get", "service", "postgres", "-n", NS, "-o", "jsonpath={.spec.clusterIP}"]);
 async function lookup(namespace, name) {
   const r = await runOnce(namespace, "dns-test", ["nslookup", name]);
-  return r.code === 0 && r.output.includes(pgIp);
+  // busybox nslookup exits 1 when any search-domain candidate fails, even after the right answer,
+  // so the answer itself is the test: the postgres Service's address in the output.
+  return r.output.includes(pgIp);
 }
 const sameShort = await lookup(NS, "postgres");
 const otherShort = await lookup("default", "postgres");
